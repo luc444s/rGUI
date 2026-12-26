@@ -1,5 +1,26 @@
 # Measurements (2026-12-25)
 
+## rfiles: idle RSS and PSS (2026-12-26)
+
+On Linux 6.6.118-4k (AArch64), with a Wayland session, the existing
+`target/release/rfiles` binary (1,119,056 bytes) was launched once per
+directory. Each window was sampled from `/proc/$pid/smaps_rollup` about
+two seconds after startup, then closed before the next run. Values are
+process-local; they do not include compositor memory. These are single
+snapshots, not peaks or statistically representative averages.
+
+| Directory opened | RSS | PSS | PSS shared memory |
+|---|---:|---:|---:|
+| `/tmp/opencode` | 14,016 KiB | 7,100 KiB | 6,284 KiB |
+| `rfiles/src` | 13,932 KiB | 7,034 KiB | 6,266 KiB |
+| rGUI repository root | 13,972 KiB | 7,056 KiB | 6,284 KiB |
+
+To reproduce, run `target/release/rfiles DIRECTORY` in a Wayland session,
+wait two seconds, and read `Rss`, `Pss`, and `Pss_Shmem` from
+`/proc/$(pgrep -n -x rfiles)/smaps_rollup` while its window is open.
+RSS includes shared mappings in full; PSS apportions them among users.
+Directory contents, compositor, and user interaction can change these values.
+
 See [text-cost.md](text-cost.md) for the later bitmap-text and
 `minimal-app` measurements. The early values below predate that change.
 

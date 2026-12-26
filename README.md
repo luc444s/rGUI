@@ -88,3 +88,4 @@ rfiles
 
 See `rfiles/README.md` and `rfiles/docs/` for features (drag and drop,
 ghost icon, cross-window clipboard, undo/redo and keyboard shortcuts).
+An idle RSS/PSS snapshot is recorded in [measurements](docs/measurements.md#rfiles-idle-rss-and-pss-2026-12-26).
