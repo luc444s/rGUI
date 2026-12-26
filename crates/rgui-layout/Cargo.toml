@@ -1,0 +1,8 @@
+[package]
+name = "rgui-layout"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rgui-core.workspace = true

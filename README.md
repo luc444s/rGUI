@@ -1,0 +1,90 @@
+# rGUI 0.0.1
+
+Minimal native Rust Wayland GUI experiment. Linux only, no GPU or async runtime.
+
+```sh
+cargo test --workspace
+cargo run --release -p minimal-window
+cargo run --release -p rectangles
+cargo run --release -p interactive
+cargo run --release -p minimal-app
+cargo run --release -p font-demo
+cargo run --release -p app-example
+cargo run --release -p rgui-fontc -- FONT.ttf --sizes 14 --output FONT.rfont
+benchmarks/measure.sh minimal-window 10
+benchmarks/measure.sh minimal-window 10 --shm
+```
+
+`minimal-window` uses a single-pixel buffer plus viewporter when both globals
+exist **and the compositor provides server-side window decorations**;
+otherwise a client-side title bar and controls use shared memory. This is
+still a real `xdg_toplevel` in both modes. Set `RGUI_DISABLE_SINGLE_PIXEL=1`
+to force SHM for comparisons. On resize the compositor chooses the logical
+window dimensions. Clicking the colored rectangle in `interactive` changes
+its color. Close using the compositor's normal close action.
+
+`minimal-app` simulates a small interface: text in the content area, a button,
+and a counter that changes when clicked. `App::add_text` / `set_text` use a
+compact 5×7 bitmap font (ASCII + common Spanish accents), without font
+libraries or continuous redraw. This is display text, not an editable input.
+It opts into a single-pixel background and button with localized SHM for
+title and content text. To force the full-window raster fallback:
+
+```sh
+RGUI_DISABLE_HYBRID=1 cargo run --release -p minimal-app
+```
+
+`app-example` is a borderless, title-free interactive component gallery:
+cards, rounded and circular buttons, switches, selectable rows, sidebar
+navigation and precompiled antialiased text. Its close button is **inside**
+the window at the upper-right; it has no window-manager title bar. It uses
+five shared SHM regions for its content at native output scale, not a
+surface per widget. Colors and labels update on clicks without animations
+or a rendering timer. The broad UI occupies substantially more SHM than the
+small `font-demo`. The font and its OFL license are in
+`examples/font-demo/assets/`.
+
+Set `RGUI_INDEPENDENT=1` for `interactive` to opt its rectangle into a
+single-pixel subsurface, with a raster fallback if unsupported. The ordinary
+example stays raster so both approaches can be compared.
+
+```sh
+cargo run --release -p update-alloc
+cargo run --release -p update-alloc -- --independent
+benchmarks/compositor-delta.sh minimal-window
+benchmarks/compositor-delta.sh minimal-window "$(pgrep -x gnome-shell | head -1)" --shm
+```
+
+The low-level API lives in `rgui-wayland::App`. Construct one window with
+`App::new(title, width, height)`, add shapes using `add_rect`, and pass
+a synchronous click callback to `run`. It owns the Wayland queue and window;
+no background threads or periodic timers are created.
+
+See [architecture](docs/architecture.md), [dependencies](docs/dependencies.md),
+the [window-decoration spec](docs/window-decoration-spec.md) and
+[measurements](docs/measurements.md). For ahead-of-time antialiased type,
+see [compiled fonts](docs/fonts.md), the [binary format](docs/rfont.md)
+and the [font measurements](docs/font-benchmarks.md). This is an experimental v0.0.1,
+not a production toolkit.
+
+## rfiles
+
+`rfiles/` is a lightweight native Wayland file manager built on rGUI and
+tracked as a git submodule in its own repository:
+<https://github.com/luc444s/rfiles>.
+
+Clone with submodules to build the full workspace:
+
+```sh
+git clone --recurse-submodules https://github.com/luc444s/rGUI
+```
+
+Install `rfiles` on its own (the repository vendors the required rGUI crates):
+
+```sh
+cargo install --git https://github.com/luc444s/rfiles
+rfiles
+```
+
+See `rfiles/README.md` and `rfiles/docs/` for features (drag and drop,
+ghost icon, cross-window clipboard, undo/redo and keyboard shortcuts).

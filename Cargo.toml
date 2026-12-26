@@ -1,0 +1,31 @@
+[workspace]
+members = [
+    "crates/*",
+    "examples/*",
+    "rfiles",
+    "rfiles/vendor/*",
+    "benchmarks/update-alloc",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+rgui-core = { path = "crates/rgui-core" }
+rgui-draw = { path = "crates/rgui-draw" }
+rgui-wayland = { path = "crates/rgui-wayland" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.performance]
+inherits = "release"
+opt-level = 3
+

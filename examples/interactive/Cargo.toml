@@ -1,0 +1,9 @@
+[package]
+name = "interactive"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rgui-wayland.workspace = true
+rgui-core.workspace = true

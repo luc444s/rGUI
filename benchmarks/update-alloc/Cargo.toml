@@ -1,0 +1,13 @@
+[package]
+name = "update-alloc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rgui-wayland.workspace = true
+rgui-core.workspace = true
+rgui-draw.workspace = true
+
+[build-dependencies]
+rgui-fontc = { path = "../../crates/rgui-fontc" }

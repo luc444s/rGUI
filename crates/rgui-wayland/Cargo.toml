@@ -1,0 +1,13 @@
+[package]
+name = "rgui-wayland"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rgui-core.workspace = true
+rgui-draw.workspace = true
+wayland-client = "0.31.15"
+wayland-protocols = { version = "0.32.13", features = ["client", "staging", "unstable"] }
+memmap2 = "0.9.12"
+libc = "0.2"
