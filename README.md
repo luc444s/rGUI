@@ -61,6 +61,7 @@ a synchronous click callback to `run`. It owns the Wayland queue and window;
 no background threads or periodic timers are created.
 
 See [architecture](docs/architecture.md), [dependencies](docs/dependencies.md),
+the [Wayland module boundaries](docs/wayland-modules-spec.md),
 the [window-decoration spec](docs/window-decoration-spec.md) and
 [measurements](docs/measurements.md). For ahead-of-time antialiased type,
 see [compiled fonts](docs/fonts.md), the [binary format](docs/rfont.md)
