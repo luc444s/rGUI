@@ -1,6 +1,10 @@
 # Measurements (2026-12-25)
 
-## rfiles: idle RSS and PSS (2026-12-26)
+## rfiles: idle RSS and PSS (2026-12-26, pre-audit historical baseline)
+
+These snapshots predate the idle SHM release and used a 788×1020 logical
+window at 2× scale. Current 1584×1020 figures are in the graphics-memory
+section at the end of this file.
 
 On Linux 6.6.118-4k (AArch64), with a Wayland session, the standalone
 rfiles `target/release/rfiles` binary (1,119,056 bytes) was launched once per

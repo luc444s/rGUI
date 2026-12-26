@@ -85,4 +85,7 @@ See the [rfiles README](https://github.com/luc444s/rfiles#readme) and
 [docs](https://github.com/luc444s/rfiles/tree/main/docs) for features
 (drag and drop, ghost icon, cross-window clipboard, undo/redo and keyboard
 shortcuts).
-An idle RSS/PSS snapshot is recorded in [measurements](docs/measurements.md#rfiles-idle-rss-and-pss-2026-12-26).
+Current rfiles idle figures at 1584×1020 and 2× scale are RSS ~1,788–1,856 KiB,
+PSS ~1,154–1,222 KiB and `PSS_Shmem` 0 KiB after idle SHM release (see
+[measurements](docs/measurements.md#auditoría-de-memoria-gráfica-2026-12-26) and
+[the graphics memory audit](docs/graphics-memory.md)).
