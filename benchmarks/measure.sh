@@ -4,7 +4,7 @@ set -euo pipefail
 name="${1:-minimal-window}"
 seconds="${2:-10}"
 mode="${3:-}"
-[[ "$name" =~ ^(minimal-window|minimal-app|rectangles|interactive|font-demo|app-example|rfiles)$ ]] || { echo "unknown example" >&2; exit 2; }
+[[ "$name" =~ ^(minimal-window|minimal-app|rectangles|interactive|font-demo|app-example)$ ]] || { echo "unknown example" >&2; exit 2; }
 [[ "$seconds" =~ ^[0-9]+$ ]] && (( seconds >= 5 )) || { echo "sample interval must be >= 5 seconds" >&2; exit 2; }
 cargo build --release -p "$name" >&2
 if [[ "$mode" == "--shm" ]]; then

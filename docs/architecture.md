@@ -7,9 +7,11 @@
   on opaque canvas.
 - `rgui-wayland`: registry, xdg shell, surface, seat/pointer, SHM, optional
   viewporter, single-pixel manager, subcompositor, xdg-decoration negotiation,
-  client-side titlebar fallback and optional `wl_data_device` drag-and-drop
-  (source with SHM drag icon plus `text/uri-list` drop target read on a worker
-  thread). See `rfiles/docs/drag-and-drop-spec.md`.
+   client-side titlebar fallback and optional `wl_data_device` drag-and-drop
+   (source with SHM drag icon plus `text/uri-list` drop target read on a worker
+   thread), and primary-contact `wl_touch` input routed to `App::run_state`
+   as touch events. `App::run` treats touch-down as a click. See the
+   [rfiles drag-and-drop spec](https://github.com/luc444s/rfiles/blob/main/docs/drag-and-drop-spec.md).
 - `examples`: three independent binaries.
 
 The queue's `blocking_dispatch` flushes before waiting for the socket; while

@@ -69,23 +69,19 @@ not a production toolkit.
 
 ## rfiles
 
-`rfiles/` is a lightweight native Wayland file manager built on rGUI and
-tracked as a git submodule in its own repository:
-<https://github.com/luc444s/rfiles>.
+`rfiles` is a lightweight native Wayland file manager built on rGUI, maintained
+as a [separate repository](https://github.com/luc444s/rfiles). It vendors
+the required rGUI crates and is not part of this workspace.
 
-Clone with submodules to build the full workspace:
-
-```sh
-git clone --recurse-submodules https://github.com/luc444s/rGUI
-```
-
-Install `rfiles` on its own (the repository vendors the required rGUI crates):
+Install it independently:
 
 ```sh
 cargo install --git https://github.com/luc444s/rfiles
 rfiles
 ```
 
-See `rfiles/README.md` and `rfiles/docs/` for features (drag and drop,
-ghost icon, cross-window clipboard, undo/redo and keyboard shortcuts).
+See the [rfiles README](https://github.com/luc444s/rfiles#readme) and
+[docs](https://github.com/luc444s/rfiles/tree/main/docs) for features
+(drag and drop, ghost icon, cross-window clipboard, undo/redo and keyboard
+shortcuts).
 An idle RSS/PSS snapshot is recorded in [measurements](docs/measurements.md#rfiles-idle-rss-and-pss-2026-12-26).

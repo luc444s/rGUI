@@ -2,8 +2,6 @@
 members = [
     "crates/*",
     "examples/*",
-    "rfiles",
-    "rfiles/vendor/*",
     "benchmarks/update-alloc",
 ]
 resolver = "2"
