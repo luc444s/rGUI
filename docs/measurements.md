@@ -112,3 +112,14 @@ attribute compositor allocations. Repeat under a quiet compositor,
 multiple trials with a no-window control, and preferably compositor
 profiling before claiming a causal advantage. These figures do not
 include GPU allocations, other compositor processes or startup time.
+
+## Auditoría de memoria gráfica (2026-12-26)
+
+El aumento de ~6 a ~12 MiB de `PSS_Shmem` en rfiles correspondió a una ventana
+maximizada con el doble de área (4 buffers ARGB8888 de un solo slot, no una
+fuga). rfiles activa ahora `set_release_idle_buffers(Some(1 s))`: en reposo,
+tras `wl_buffer.release`, se destruyen los `memfd`/mapeos SHM y el siguiente
+repintado los recrea bajo demanda. Medido a 1584×1020 y escala 2×:
+PSS 13.794 → 1.218 KiB, PSS_Shmem 12.628 → 0 KiB, RSS 27.056 → 1.852 KiB,
+mismos 8 fds y 1 hilo, 0 ticks de CPU en 60 s de reposo. Detalles, tablas de
+buffers, estrés, latencia y limitaciones en [graphics-memory.md](graphics-memory.md).

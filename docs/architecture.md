@@ -15,7 +15,11 @@
 - `examples`: three independent binaries.
 
 The queue's `blocking_dispatch` flushes before waiting for the socket; while
-idle there is no render loop, timer or frame callback. The compositor's
+idle there is no render loop, timer or frame callback. Applications can opt
+into `App::set_release_idle_buffers(Some(delay))`: after one frame-free
+interval the single poll deadline drops SHM slots that already received
+`wl_buffer.release`, and the next repaint allocates/paints only the affected
+planes on demand. No periodic wakeup remains after that one-shot deadline. The compositor's
 configure is acknowledged before the first buffer commit. Only released SHM
 buffers are writable again. Slots can be replaced after release on resize;
 up to four buffers can be in flight. No redraw occurs when nothing is dirty.
