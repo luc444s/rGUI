@@ -24,6 +24,10 @@ use wayland_client::{
 };
 use wayland_protocols::{
     wp::{
+        cursor_shape::v1::client::{
+            wp_cursor_shape_device_v1::WpCursorShapeDeviceV1,
+            wp_cursor_shape_manager_v1::WpCursorShapeManagerV1,
+        },
         single_pixel_buffer::v1::client::wp_single_pixel_buffer_manager_v1::WpSinglePixelBufferManagerV1,
         viewporter::client::{wp_viewport::WpViewport, wp_viewporter::WpViewporter},
     },
@@ -50,6 +54,7 @@ struct Globals {
     subcompositor: Option<wl_subcompositor::WlSubcompositor>,
     decoration_manager: Option<ZxdgDecorationManagerV1>,
     data_device_manager: Option<wl_data_device_manager::WlDataDeviceManager>,
+    cursor_shape_manager: Option<WpCursorShapeManagerV1>,
 }
 #[derive(Clone, Copy)]
 struct KeyEvent {
@@ -139,6 +144,7 @@ pub enum InputEvent {
         x: f64,
         y: f64,
         dy: f64,
+        ctrl: bool,
     },
     Key {
         code: u32,
@@ -161,6 +167,9 @@ struct State {
     pointer: (f64, f64),
     pointer_offset: (f64, f64),
     pointer_proxy: Option<wl_pointer::WlPointer>,
+    cursor_shape_device: Option<WpCursorShapeDeviceV1>,
+    pointer_enter_serial: Option<u32>,
+    text_cursor: bool,
     keyboard_proxy: Option<wl_keyboard::WlKeyboard>,
     touch_proxy: Option<wl_touch::WlTouch>,
     touch_contact: Option<(i32, wl_surface::WlSurface)>,
@@ -176,7 +185,7 @@ struct State {
     released: Vec<usize>,
     server_decorated: bool,
     decoration_changed: bool,
-    outputs: Vec<(wl_output::WlOutput, i32)>,
+    outputs: Vec<OutputState>,
     pointer_left: bool,
     data_device: Option<wl_data_device::WlDataDevice>,
     drag_source: Option<DragSourceState>,
@@ -192,6 +201,12 @@ struct State {
     drag_leave_event: bool,
     drop_wake: Option<UnixStream>,
     drop_queue: Option<Arc<Mutex<Vec<QueuedDrop>>>>,
+}
+struct OutputState {
+    output: wl_output::WlOutput,
+    scale: i32,
+    current_mode: Option<(i32, i32)>,
+    preferred_mode: Option<(i32, i32)>,
 }
 struct DragSourceState {
     source: wl_data_source::WlDataSource,
@@ -245,15 +260,21 @@ impl Dispatch<wl_registry::WlRegistry, ()> for State {
                     g.subcompositor = Some(registry.bind(name, version.min(1), q, ()))
                 }
                 "wl_output" => {
-                    state
-                        .outputs
-                        .push((registry.bind(name, version.min(3), q, ()), 1));
+                    state.outputs.push(OutputState {
+                        output: registry.bind(name, version.min(3), q, ()),
+                        scale: 1,
+                        current_mode: None,
+                        preferred_mode: None,
+                    });
                 }
                 "zxdg_decoration_manager_v1" => {
                     g.decoration_manager = Some(registry.bind(name, version.min(1), q, ()))
                 }
                 "wl_data_device_manager" => {
                     g.data_device_manager = Some(registry.bind(name, version.min(3), q, ()))
+                }
+                "wp_cursor_shape_manager_v1" => {
+                    g.cursor_shape_manager = Some(registry.bind(name, version.min(2), q, ()))
                 }
                 _ => {}
             }
@@ -269,10 +290,28 @@ impl Dispatch<wl_output::WlOutput, ()> for State {
         _: &Connection,
         _: &QueueHandle<Self>,
     ) {
-        if let wl_output::Event::Scale { factor } = event {
-            if let Some((_, scale)) = state.outputs.iter_mut().find(|(o, _)| o == output) {
-                *scale = factor.max(1);
+        let Some(info) = state.outputs.iter_mut().find(|info| &info.output == output) else {
+            return;
+        };
+        match event {
+            wl_output::Event::Scale { factor } => info.scale = factor.max(1),
+            wl_output::Event::Mode {
+                flags,
+                width,
+                height,
+                ..
+            } => {
+                if let WEnum::Value(flags) = flags {
+                    let dimensions = (width.max(1), height.max(1));
+                    if flags.contains(wl_output::Mode::Current) {
+                        info.current_mode = Some(dimensions);
+                    }
+                    if flags.contains(wl_output::Mode::Preferred) {
+                        info.preferred_mode = Some(dimensions);
+                    }
+                }
             }
+            _ => {}
         }
     }
 }

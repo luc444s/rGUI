@@ -147,9 +147,44 @@ impl App {
         self.state
             .outputs
             .iter()
-            .map(|(_, scale)| (*scale).max(1) as u32)
+            .map(|info| info.scale.max(1) as u32)
             .max()
             .unwrap_or(1)
+    }
+    /// Largest advertised logical output size (current or preferred mode
+    /// divided by output scale). Returns `None` when no mode was reported.
+    pub fn output_logical_size(&self) -> Option<(u32, u32)> {
+        let mut best: Option<(u32, u32)> = None;
+        for info in &self.state.outputs {
+            let Some((width, height)) = info.current_mode.or(info.preferred_mode) else {
+                continue;
+            };
+            let scale = info.scale.max(1) as u32;
+            let logical_w = (width.max(1) as u32).div_ceil(scale);
+            let logical_h = (height.max(1) as u32).div_ceil(scale);
+            let area = u64::from(logical_w) * u64::from(logical_h);
+            let best_area = best
+                .map(|(w, h)| u64::from(w) * u64::from(h))
+                .unwrap_or(0);
+            if area > best_area {
+                best = Some((logical_w, logical_h));
+            }
+        }
+        best
+    }
+    /// Change the logical window size before the first render/commit.
+    pub fn set_window_size(&mut self, width: u32, height: u32) {
+        if width == 0 || height == 0 {
+            return;
+        }
+        self.width = width;
+        self.height = height;
+        let bounds = self.bounds();
+        self.dirty.layout(bounds);
+        if let Some(hybrid) = &mut self.hybrid {
+            hybrid.title_dirty = true;
+            hybrid.text_dirty = true;
+        }
     }
     /// Render compiled labels at native physical resolution on the localized
     /// hybrid text plane. Call before `run`; fallback raster uses scale 1.
