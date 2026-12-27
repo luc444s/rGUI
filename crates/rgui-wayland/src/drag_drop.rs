@@ -116,11 +116,7 @@ impl Dispatch<wl_data_device::WlDataDevice, ()> for State {
                 });
             }
             Event::Enter {
-                serial,
-                x,
-                y,
-                id,
-                ..
+                serial, x, y, id, ..
             } => {
                 if let Some(offer) = id {
                     if state
@@ -194,11 +190,12 @@ impl Dispatch<wl_data_device::WlDataDevice, ()> for State {
                 // SAFETY: both descriptors are newly created and owned exactly once.
                 let read_file = unsafe { File::from_raw_fd(fds[0]) };
                 let write_fd = unsafe { OwnedFd::from_raw_fd(fds[1]) };
-                current.offer.receive("text/uri-list".into(), write_fd.as_fd());
+                current
+                    .offer
+                    .receive("text/uri-list".into(), write_fd.as_fd());
                 drop(write_fd);
                 let (x, y) = state.dnd_pos;
-                let moved =
-                    current.action == Some(wl_data_device_manager::DndAction::Move);
+                let moved = current.action == Some(wl_data_device_manager::DndAction::Move);
                 state.dropped_offer = Some(current.offer);
                 let _ = conn.flush();
                 spawn_drop_reader(
@@ -233,9 +230,7 @@ pub(super) fn accept_offer(current: &DropOfferState, serial: u32) {
             wl_data_device_manager::DndAction::Move,
         );
     }
-    current
-        .offer
-        .accept(serial, Some("text/uri-list".into()));
+    current.offer.accept(serial, Some("text/uri-list".into()));
 }
 pub(super) fn cleanup_drag_source(state: &mut State) {
     state.drag_action = None;
@@ -293,12 +288,7 @@ pub(super) fn spawn_drop_reader(
         }
         if let Some(queue) = queue {
             if let Ok(mut queue) = queue.lock() {
-                queue.push(QueuedDrop {
-                    x,
-                    y,
-                    data,
-                    moved,
-                });
+                queue.push(QueuedDrop { x, y, data, moved });
             }
         }
         if let Some(mut wake) = wake {
@@ -327,7 +317,6 @@ ignore!(
     ZxdgDecorationManagerV1,
     wl_callback::WlCallback
 );
-
 
 impl App {
     /// Acknowledge a completed inbound drop after the application finished
@@ -390,11 +379,7 @@ impl App {
                 icon_slot.buffer.destroy();
                 return false;
             };
-            canvas.rounded_rect(
-                Rect::new(0, 0, width, height),
-                9,
-                Color::rgb(53, 132, 228),
-            );
+            canvas.rounded_rect(Rect::new(0, 0, width, height), 9, Color::rgb(53, 132, 228));
             canvas.text(12, 7, &label, Color::rgb(255, 255, 255), 2);
         }
         let icon_surface = self
@@ -419,19 +404,19 @@ impl App {
         }
         if source.version() >= 3 {
             let actions = if allow_move {
-                wl_data_device_manager::DndAction::Copy
-                    | wl_data_device_manager::DndAction::Move
+                wl_data_device_manager::DndAction::Copy | wl_data_device_manager::DndAction::Move
             } else {
                 wl_data_device_manager::DndAction::Copy
             };
             source.set_actions(actions);
         }
         self.state.drag_action = None;
-        self.state
-            .data_device
-            .as_ref()
-            .unwrap()
-            .start_drag(Some(&source), &self.surface, Some(&icon_surface), serial);
+        self.state.data_device.as_ref().unwrap().start_drag(
+            Some(&source),
+            &self.surface,
+            Some(&icon_surface),
+            serial,
+        );
         self.state.drag_source = Some(DragSourceState {
             source,
             payload: data,

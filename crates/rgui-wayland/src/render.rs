@@ -163,9 +163,7 @@ impl App {
             let logical_w = (width.max(1) as u32).div_ceil(scale);
             let logical_h = (height.max(1) as u32).div_ceil(scale);
             let area = u64::from(logical_w) * u64::from(logical_h);
-            let best_area = best
-                .map(|(w, h)| u64::from(w) * u64::from(h))
-                .unwrap_or(0);
+            let best_area = best.map(|(w, h)| u64::from(w) * u64::from(h)).unwrap_or(0);
             if area > best_area {
                 best = Some((logical_w, logical_h));
             }
@@ -547,8 +545,8 @@ impl App {
         {
             return Ok(false);
         }
-        let mut canvas = Canvas::new(&mut slot.map, bounds.w, bounds.h)
-            .ok_or("invalid partial plane canvas")?;
+        let mut canvas =
+            Canvas::new(&mut slot.map, bounds.w, bounds.h).ok_or("invalid partial plane canvas")?;
         canvas.clip(damage);
         draw(&mut canvas);
         slot.busy = true;
@@ -561,7 +559,10 @@ impl App {
         plane.raster_pixels += u64::from(damage.w) * u64::from(damage.h);
         Ok(true)
     }
-    pub(super) fn render_hybrid(&mut self, mut custom: Option<&mut CustomPainter<'_>>) -> Result<bool> {
+    pub(super) fn render_hybrid(
+        &mut self,
+        mut custom: Option<&mut CustomPainter<'_>>,
+    ) -> Result<bool> {
         if self.dirty.is_empty()
             && !self.hybrid.as_ref().unwrap().title_dirty
             && !self.hybrid.as_ref().unwrap().text_dirty
@@ -757,9 +758,7 @@ impl App {
                     // When possible repaint only the union of dirty rects
                     // clipped to this fixed panel instead of clearing and
                     // re-rasterizing the whole panel SHM buffer.
-                    let partial = if self.dirty.layout_invalid()
-                        || self.dirty.regions().len() > 8
-                    {
+                    let partial = if self.dirty.layout_invalid() || self.dirty.regions().len() > 8 {
                         None
                     } else {
                         let mut union = Rect::new(0, 0, 0, 0);
@@ -773,29 +772,28 @@ impl App {
                                 };
                             }
                         }
-                        (union.w != 0 && union != region).then(|| {
-                            let scale = scale as i64;
-                            let x = (i64::from(union.x) - i64::from(bounds.x)) * scale;
-                            let y = (i64::from(union.y) - i64::from(bounds.y)) * scale;
-                            let w = i64::from(union.w) * scale;
-                            let h = i64::from(union.h) * scale;
-                            if x < 0 || y < 0 || w <= 0 || h <= 0 {
-                                Rect::new(0, 0, 0, 0)
-                            } else {
-                                Rect::new(x as i32, y as i32, w as u32, h as u32)
-                            }
-                        })
-                        .filter(|damage| damage.w != 0 && damage.h != 0)
+                        (union.w != 0 && union != region)
+                            .then(|| {
+                                let scale = scale as i64;
+                                let x = (i64::from(union.x) - i64::from(bounds.x)) * scale;
+                                let y = (i64::from(union.y) - i64::from(bounds.y)) * scale;
+                                let w = i64::from(union.w) * scale;
+                                let h = i64::from(union.h) * scale;
+                                if x < 0 || y < 0 || w <= 0 || h <= 0 {
+                                    Rect::new(0, 0, 0, 0)
+                                } else {
+                                    Rect::new(x as i32, y as i32, w as u32, h as u32)
+                                }
+                            })
+                            .filter(|damage| damage.w != 0 && damage.h != 0)
                     };
                     let mut did_partial = false;
                     if let Some(damage) = partial {
                         let paint_ref = &mut *paint;
-                        did_partial = Self::render_plane_partial(
-                            plane,
-                            physical,
-                            damage,
-                            |canvas| paint_ref(canvas, bounds, scale),
-                        )?;
+                        did_partial =
+                            Self::render_plane_partial(plane, physical, damage, |canvas| {
+                                paint_ref(canvas, bounds, scale)
+                            })?;
                     }
                     if !did_partial {
                         let paint_ref = &mut *paint;
@@ -912,9 +910,7 @@ impl App {
                 let plane = self.hybrid.as_mut().unwrap().ghost.as_mut().unwrap();
                 plane.surface.set_buffer_scale(scale as i32);
                 if plane.bounds.x != ghost_rect.x || plane.bounds.y != ghost_rect.y {
-                    plane
-                        .subsurface
-                        .set_position(ghost_rect.x, ghost_rect.y);
+                    plane.subsurface.set_position(ghost_rect.x, ghost_rect.y);
                     parent_commit = true;
                 }
                 plane.bounds = ghost_rect;
