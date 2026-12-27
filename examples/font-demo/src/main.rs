@@ -1,6 +1,9 @@
 use rgui_core::Color;
 use rgui_draw::font::Font;
+#[cfg(not(feature = "x11"))]
 use rgui_wayland::App;
+#[cfg(feature = "x11")]
+use rgui_x11::App;
 use std::time::Instant;
 
 static FONT_BYTES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/demo.rfont"));

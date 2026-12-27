@@ -1,5 +1,8 @@
 use rgui_core::Color;
+#[cfg(not(feature = "x11"))]
 use rgui_wayland::App;
+#[cfg(feature = "x11")]
+use rgui_x11::App;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut app = App::new("rGUI minimal", 800, 600)?;
     app.set_background(Color::rgb(30, 40, 50));

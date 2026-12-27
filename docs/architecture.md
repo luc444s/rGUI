@@ -1,5 +1,9 @@
 # Architecture and limitations
 
+- `rgui-x11`: alternative native X11 backend with the same public `App`
+  surface as `rgui-wayland`, direct XCB/MIT-SHM bindings, CPU-only
+  `rgui-draw` rasterization, dirty-region uploads and event-driven `poll`
+  loops. See [docs/x11.md](x11.md).
 - `rgui-core`: rectangles, color and coalesced dirty regions.
 - `rgui-layout`: explicit inset primitive; no retained widget tree.
 - `rgui-draw`: direct CPU drawing into mapped ARGB8888 SHM; rectangle,

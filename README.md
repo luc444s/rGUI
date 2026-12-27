@@ -1,6 +1,27 @@
 # rGUI 0.0.1
 
-Minimal native Rust Wayland GUI experiment. Linux only, no GPU or async runtime.
+Minimal native Rust GUI experiment. Linux only, no GPU or async runtime.
+The original backend is Wayland (`rgui-wayland`); `rgui-x11` provides the same
+retained API, fonts, dirty-region renderer and CPU-only drawing on X11 using
+XCB and MIT-SHM when available.
+
+## X11 backend
+
+```sh
+cargo run --release -p minimal-window --no-default-features --features x11
+cargo run --release -p app-example --no-default-features --features x11
+cargo run --release -p rgui-x11 --example x11-demo
+```
+
+`rgui-x11` links directly to `libxcb`/`libxcb-shm` through minimal local FFI
+bindings, reuses `rgui-core`/`rgui-draw`, paints damaged rectangles and
+uploads them with MIT-SHM (memfd fd-passing on SHM 1.2, System V fallback,
+then plain `XPutImage`). It creates one thread, no timers while idle and
+honours `set_release_idle_buffers` through the `poll` timeout. Set
+`RGUI_DISABLE_SHM=1` to force the CPU `XPutImage` fallback:
+`RGUI_IDLE_RELEASE=1 cargo run --release -p rgui-x11 --example x11-demo` enables
+the idle-release policy in the demo. See [X11 backend](docs/x11.md) for design,
+limitations and measurements.
 
 ```sh
 cargo test --workspace

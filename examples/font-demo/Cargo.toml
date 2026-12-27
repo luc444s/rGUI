@@ -6,9 +6,15 @@ license.workspace = true
 build = "build.rs"
 
 [dependencies]
-rgui-wayland.workspace = true
 rgui-draw.workspace = true
 rgui-core.workspace = true
+rgui-wayland = { workspace = true, optional = true }
+rgui-x11 = { workspace = true, optional = true }
 
 [build-dependencies]
 rgui-fontc = { path = "../../crates/rgui-fontc" }
+
+[features]
+default = ["wayland"]
+wayland = ["dep:rgui-wayland"]
+x11 = ["dep:rgui-x11"]

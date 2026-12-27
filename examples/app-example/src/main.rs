@@ -1,7 +1,10 @@
 //! An interactive component gallery; no timers, animations or runtime font engine.
 use rgui_core::{Color, Rect};
 use rgui_draw::font::{Font, Strike};
+#[cfg(not(feature = "x11"))]
 use rgui_wayland::App;
+#[cfg(feature = "x11")]
+use rgui_x11::App;
 use std::{
     alloc::{GlobalAlloc, Layout, System},
     sync::atomic::{AtomicBool, AtomicUsize, Ordering},
