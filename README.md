@@ -60,6 +60,15 @@ The low-level API lives in `rgui-wayland::App`. Construct one window with
 a synchronous click callback to `run`. It owns the Wayland queue and window;
 no background threads or periodic timers are created.
 
+`rgui-draw` also provides CPU-only image primitives for applications:
+`PixelFormat::{Rgb565, Rgba8888}`, borrowed `ImageView` data, and
+`Canvas::draw_image` with clipping, nearest/bilinear scaling and correct alpha
+blending. RGB565 is converted directly into the ARGB8888 framebuffer without
+an intermediate RGBA buffer, extra Wayland surfaces or GPU use; custom hybrid
+panels can repaint only their dirty rects. These primitives contain no
+file-manager logic; rfiles builds its optional `rthumb` thumbnails on top of
+them.
+
 See [architecture](docs/architecture.md), [dependencies](docs/dependencies.md),
 the [Wayland module boundaries](docs/wayland-modules-spec.md),
 the [window-decoration spec](docs/window-decoration-spec.md) and
