@@ -9,9 +9,13 @@
   `rgui-draw` rasterization into one BGRA framebuffer, GDI dirty-region
   presentation and an event-driven Win32 message wait loop. See
   [docs/win32.md](win32.md).
-- `rgui-core`: rectangles, color and coalesced dirty regions.
+- `rgui-core`: rectangles, color, coalesced dirty regions, allocation-free
+  validation of bounded non-overlapping regions and the retained `Shape`
+  (re-exported under each backend's original public path). Shape updates
+  return affected rectangles; backends retain ownership of damage scheduling.
 - `rgui-layout`: explicit inset primitive; no retained widget tree.
-- `rgui-draw`: direct CPU drawing into mapped ARGB8888 SHM; rectangle,
+- `rgui-draw`: shared retained text bounds (including compiled font metrics)
+  and decoration raster geometry, plus direct CPU drawing into mapped ARGB8888 SHM; rectangle,
   border, axis-aligned lines, clipping, bitmap text and source-over color
   on opaque canvas.
 - `rgui-wayland`: registry, xdg shell, surface, seat/pointer, SHM, optional
@@ -20,7 +24,12 @@
    (source with SHM drag icon plus `text/uri-list` drop target read on a worker
    thread), and primary-contact `wl_touch` input routed to `App::run_state`
    as touch events. `App::run` treats touch-down as a click. See the
-   [rfiles drag-and-drop spec](https://github.com/luc444s/rfiles/blob/main/docs/drag-and-drop-spec.md).
+    [rfiles drag-and-drop spec](https://github.com/luc444s/rfiles/blob/main/docs/drag-and-drop-spec.md).
+  Its `render/` modules retain Wayland-specific invalidation and hybrid-plane
+  lifecycle; X11/Win32 still own their native presentation and buffer policies.
+  Overlay/ghost and window-size methods deliberately remain backend-specific.
+  See [the unification report](backend-unification-report.md) for scope and
+  measurements.
 - `examples`: three independent binaries.
 
 The queue's `blocking_dispatch` flushes before waiting for the socket; while
