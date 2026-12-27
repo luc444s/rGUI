@@ -484,6 +484,48 @@ impl App {
         plane.raster_pixels += u64::from(bounds.w) * u64::from(bounds.h);
         Ok(true)
     }
+    /// Partial repaint of an already initialized custom panel slot. The
+    /// existing buffer is intentionally kept (not zeroed); the canvas is
+    /// clipped to the damaged physical rectangle and only that region is
+    /// submitted with damage_buffer. Falls back (returns false) when no
+    /// reusable slot exists, e.g. after idle release or a resize.
+    pub(super) fn render_plane_partial(
+        plane: &mut Plane,
+        bounds: Rect,
+        damage: Rect,
+        draw: impl FnOnce(&mut Canvas<'_>),
+    ) -> Result<bool> {
+        if plane.slots.len() != 1 {
+            return Ok(false);
+        }
+        let slot = &mut plane.slots[0];
+        if slot.busy
+            || !slot.initialized
+            || slot.width != bounds.w
+            || slot.height != bounds.h
+            || damage.w == 0
+            || damage.h == 0
+            || damage.x < 0
+            || damage.y < 0
+            || (damage.x as u32).saturating_add(damage.w) > bounds.w
+            || (damage.y as u32).saturating_add(damage.h) > bounds.h
+        {
+            return Ok(false);
+        }
+        let mut canvas = Canvas::new(&mut slot.map, bounds.w, bounds.h)
+            .ok_or("invalid partial plane canvas")?;
+        canvas.clip(damage);
+        draw(&mut canvas);
+        slot.busy = true;
+        plane.surface.attach(Some(&slot.buffer), 0, 0);
+        plane
+            .surface
+            .damage_buffer(damage.x, damage.y, damage.w as i32, damage.h as i32);
+        plane.surface.commit();
+        plane.commits += 1;
+        plane.raster_pixels += u64::from(damage.w) * u64::from(damage.h);
+        Ok(true)
+    }
     pub(super) fn render_hybrid(&mut self, mut custom: Option<&mut CustomPainter<'_>>) -> Result<bool> {
         if self.dirty.is_empty()
             && !self.hybrid.as_ref().unwrap().title_dirty
@@ -677,18 +719,64 @@ impl App {
                 );
                 let max_slots = if self.single_buffer { 1 } else { 4 };
                 if let Some(paint) = custom.as_deref_mut() {
-                    if !Self::render_plane(
-                        plane,
-                        physical,
-                        40 + index * 4,
-                        shm,
-                        &q,
-                        max_slots,
-                        |canvas| {
-                            paint(canvas, bounds, scale);
-                        },
-                    )? {
-                        return Ok(false);
+                    // When possible repaint only the union of dirty rects
+                    // clipped to this fixed panel instead of clearing and
+                    // re-rasterizing the whole panel SHM buffer.
+                    let partial = if self.dirty.layout_invalid()
+                        || self.dirty.regions().len() > 8
+                    {
+                        None
+                    } else {
+                        let mut union = Rect::new(0, 0, 0, 0);
+                        for dirty in self.dirty.regions() {
+                            let clipped = dirty.intersect(region);
+                            if clipped.w != 0 && clipped.h != 0 {
+                                union = if union.w == 0 {
+                                    clipped
+                                } else {
+                                    union.union(clipped)
+                                };
+                            }
+                        }
+                        (union.w != 0 && union != region).then(|| {
+                            let scale = scale as i64;
+                            let x = (i64::from(union.x) - i64::from(bounds.x)) * scale;
+                            let y = (i64::from(union.y) - i64::from(bounds.y)) * scale;
+                            let w = i64::from(union.w) * scale;
+                            let h = i64::from(union.h) * scale;
+                            if x < 0 || y < 0 || w <= 0 || h <= 0 {
+                                Rect::new(0, 0, 0, 0)
+                            } else {
+                                Rect::new(x as i32, y as i32, w as u32, h as u32)
+                            }
+                        })
+                        .filter(|damage| damage.w != 0 && damage.h != 0)
+                    };
+                    let mut did_partial = false;
+                    if let Some(damage) = partial {
+                        let paint_ref = &mut *paint;
+                        did_partial = Self::render_plane_partial(
+                            plane,
+                            physical,
+                            damage,
+                            |canvas| paint_ref(canvas, bounds, scale),
+                        )?;
+                    }
+                    if !did_partial {
+                        let paint_ref = &mut *paint;
+                        if !Self::render_plane(
+                            plane,
+                            physical,
+                            40 + index * 4,
+                            shm,
+                            &q,
+                            max_slots,
+                            |canvas| {
+                                paint_ref(canvas, bounds, scale);
+                            },
+                        )? {
+                            return Ok(false);
+                        }
                     }
                 } else {
                     let texts = &self.texts;
