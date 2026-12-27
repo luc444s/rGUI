@@ -16,6 +16,7 @@ rgui-core = { path = "crates/rgui-core" }
 rgui-draw = { path = "crates/rgui-draw" }
 rgui-wayland = { path = "crates/rgui-wayland" }
 rgui-x11 = { path = "crates/rgui-x11" }
+rgui-win32 = { path = "crates/rgui-win32" }
 
 [profile.release]
 opt-level = "z"

@@ -10,6 +10,7 @@ rgui-draw.workspace = true
 rgui-core.workspace = true
 rgui-wayland = { workspace = true, optional = true }
 rgui-x11 = { workspace = true, optional = true }
+rgui-win32 = { workspace = true, optional = true }
 
 [build-dependencies]
 rgui-fontc = { path = "../../crates/rgui-fontc" }
@@ -18,3 +19,4 @@ rgui-fontc = { path = "../../crates/rgui-fontc" }
 default = ["wayland"]
 wayland = ["dep:rgui-wayland"]
 x11 = ["dep:rgui-x11"]
+win32 = ["dep:rgui-win32"]

@@ -1,9 +1,24 @@
 # rGUI 0.0.1
 
-Minimal native Rust GUI experiment. Linux only, no GPU or async runtime.
+Minimal native Rust GUI experiment. No GPU or async runtime.
 The original backend is Wayland (`rgui-wayland`); `rgui-x11` provides the same
 retained API, fonts, dirty-region renderer and CPU-only drawing on X11 using
-XCB and MIT-SHM when available.
+XCB and MIT-SHM when available, and `rgui-win32` provides the same API on
+Windows using native `user32`/`gdi32` FFI and a CPU framebuffer.
+
+## Win32 backend
+
+```sh
+cargo build --release -p rgui-win32 --example win32-demo --target x86_64-pc-windows-gnu
+cargo build --release -p minimal-window --no-default-features --features win32 --target x86_64-pc-windows-gnu
+```
+
+`rgui-win32` creates one native window, rasterizes with `rgui-draw` into a
+single reusable top-down BGRA framebuffer and presents dirty regions through
+GDI. It uses direct local FFI to `user32`, `gdi32`, `kernel32` and `shell32`
+with no extra crates, threads, timers or periodic redraw. See
+[Win32 backend](docs/win32.md) for the API scope, input/clipboard mapping and
+known limitations.
 
 ## X11 backend
 

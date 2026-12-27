@@ -16,6 +16,7 @@ dependencies = [
  "rgui-draw",
  "rgui-fontc",
  "rgui-wayland",
+ "rgui-win32",
  "rgui-x11",
 ]
 
@@ -86,6 +87,7 @@ dependencies = [
  "rgui-draw",
  "rgui-fontc",
  "rgui-wayland",
+ "rgui-win32",
  "rgui-x11",
 ]
 
@@ -116,6 +118,7 @@ version = "0.0.1"
 dependencies = [
  "rgui-core",
  "rgui-wayland",
+ "rgui-win32",
  "rgui-x11",
 ]
 
@@ -158,6 +161,7 @@ version = "0.0.1"
 dependencies = [
  "rgui-core",
  "rgui-wayland",
+ "rgui-win32",
  "rgui-x11",
 ]
 
@@ -167,6 +171,7 @@ version = "0.0.1"
 dependencies = [
  "rgui-core",
  "rgui-wayland",
+ "rgui-win32",
  "rgui-x11",
 ]
 
@@ -209,6 +214,7 @@ version = "0.0.1"
 dependencies = [
  "rgui-core",
  "rgui-wayland",
+ "rgui-win32",
  "rgui-x11",
 ]
 
@@ -248,6 +254,14 @@ dependencies = [
  "rgui-draw",
  "wayland-client",
  "wayland-protocols",
+]
+
+[[package]]
+name = "rgui-win32"
+version = "0.0.1"
+dependencies = [
+ "rgui-core",
+ "rgui-draw",
 ]
 
 [[package]]

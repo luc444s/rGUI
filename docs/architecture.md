@@ -4,6 +4,11 @@
   surface as `rgui-wayland`, direct XCB/MIT-SHM bindings, CPU-only
   `rgui-draw` rasterization, dirty-region uploads and event-driven `poll`
   loops. See [docs/x11.md](x11.md).
+- `rgui-win32`: alternative native Windows backend with the same public `App`
+  surface as `rgui-wayland`/`rgui-x11`, local `user32`/`gdi32` FFI, CPU
+  `rgui-draw` rasterization into one BGRA framebuffer, GDI dirty-region
+  presentation and an event-driven Win32 message wait loop. See
+  [docs/win32.md](win32.md).
 - `rgui-core`: rectangles, color and coalesced dirty regions.
 - `rgui-layout`: explicit inset primitive; no retained widget tree.
 - `rgui-draw`: direct CPU drawing into mapped ARGB8888 SHM; rectangle,
