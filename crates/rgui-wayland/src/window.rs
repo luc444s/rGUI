@@ -136,7 +136,13 @@ impl App {
             }
         }
     }
-    pub(super) fn draw_frame(canvas: &mut Canvas<'_>, width: u32, height: u32, title: &str, region: Rect) {
+    pub(super) fn draw_frame(
+        canvas: &mut Canvas<'_>,
+        width: u32,
+        height: u32,
+        title: &str,
+        region: Rect,
+    ) {
         let bounds = Rect::new(0, 0, width, height);
         canvas.fill(
             Rect::new(0, 0, width, Self::TITLE_HEIGHT.min(height)),
@@ -207,7 +213,12 @@ impl App {
         self.borderless_move_zone =
             zone.filter(|rect| rect.w > 0 && rect.h > 0 && rect.intersect(self.bounds()) == *rect);
     }
-    pub(super) fn new_inner(title: &str, width: u32, height: u32, borderless: bool) -> Result<Self> {
+    pub(super) fn new_inner(
+        title: &str,
+        width: u32,
+        height: u32,
+        borderless: bool,
+    ) -> Result<Self> {
         if width == 0 || height == 0 || width > i32::MAX as u32 || height > i32::MAX as u32 {
             return Err("window dimensions must fit positive Wayland coordinates".into());
         }
@@ -278,6 +289,7 @@ impl App {
             title: title.to_owned(),
             title_text_enabled: std::env::var_os("RGUI_DISABLE_TITLE_TEXT").is_none(),
             borderless,
+            maximized: false,
             borderless_move_zone: None,
             shapes: Vec::new(),
             decorations: Vec::new(),
@@ -304,6 +316,27 @@ impl App {
             drop_reader: Some(drop_reader),
         })
     }
+    /// Ask the compositor to minimize the xdg_toplevel.
+    pub fn minimize(&mut self) {
+        self.toplevel.set_minimized();
+        let _ = self.conn.flush();
+    }
+
+    /// Toggle xdg_toplevel maximized state.
+    pub fn toggle_maximize(&mut self) {
+        self.maximized = !self.maximized;
+        if self.maximized {
+            self.toplevel.set_maximized();
+        } else {
+            self.toplevel.unset_maximized();
+        }
+        let _ = self.conn.flush();
+    }
+
+    pub fn is_maximized(&self) -> bool {
+        self.maximized
+    }
+
     /// Request termination from a click callback in a borderless app.
     pub fn close(&mut self) {
         self.state.close = true;
