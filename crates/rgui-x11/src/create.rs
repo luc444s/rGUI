@@ -197,6 +197,7 @@ impl App {
             modifiers: 0,
             close: false,
             resize_event: None,
+            resize: ResizeController::default(),
             presses: Vec::new(),
             right_presses: Vec::new(),
             motions: Vec::new(),

@@ -342,6 +342,7 @@ impl App {
                 && drop_fd.is_none()
                 && self.wake_deadline.is_none()
                 && self.idle_release_deadline.is_none()
+                && self.resize.deadline().is_none()
             {
                 guard.read()?;
             } else {
@@ -366,7 +367,7 @@ impl App {
                     ];
                     let count = if drop_fd.is_some() { 3 } else { 2 };
                     // SAFETY: fds is a valid poll array; entries with fd -1 are ignored by poll.
-                    let next_deadline = [self.wake_deadline, self.idle_release_deadline]
+                    let next_deadline = [self.wake_deadline, self.idle_release_deadline, self.resize.deadline()]
                         .into_iter()
                         .flatten()
                         .min();
@@ -491,15 +492,11 @@ impl App {
                         hybrid.title_dirty = true;
                         hybrid.text_dirty = true;
                     }
-                    on_event(
-                        state,
-                        InputEvent::Resize {
-                            width: w,
-                            height: h,
-                        },
-                        &mut self,
-                    );
+                    self.resize.observe((w, h), Instant::now());
                 }
+            }
+            if let Some((width, height)) = self.resize.take_ready(Instant::now()) {
+                on_event(state, InputEvent::Resize { width, height }, &mut self);
             }
             let released = std::mem::take(&mut self.state.released);
             for &id in &released {
@@ -665,7 +662,7 @@ impl App {
             let mut painted = |canvas: &mut Canvas<'_>, region: Rect, scale: u32| {
                 paint(state, canvas, region, scale);
             };
-            if self.render_custom(&mut painted)? {
+            if !self.resize.blocks_render() && self.render_custom(&mut painted)? {
                 self.note_frame();
             }
             if !diagnostics_printed && std::env::var_os("RGUI_DIAGNOSTICS").is_some() {
