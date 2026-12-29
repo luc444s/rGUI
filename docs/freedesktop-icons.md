@@ -15,6 +15,10 @@ escala y acepta aliases simbólicos únicamente cuando permanecen dentro del
 únicamente los SVG del tema elegido y la escala solicitada; no importa
 variantes ni temas heredados. Los SVG incompatibles generan error, no una
 representación truncada.
+`rgui-iconc import DIR --license FILE [--theme VARIANTE]` descubre
+`index.theme` anidados hasta cuatro niveles, exige selección si hay varias
+variantes e instala el resultado en el directorio de rGUI; nunca ejecuta
+scripts de terceros. Sólo admite directorios locales actualmente.
 
 **Todavía no importa temas completos ni resuelve herencia automáticamente en el filesystem**.
 Faltan variantes, resolución completa de aliases, lectura de MIME,

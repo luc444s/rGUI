@@ -8,6 +8,7 @@ Ni `rgui-core` ni las aplicaciones que no usan iconos dependen de estos crates.
 ```sh
 rgui-iconc compile ./icons -o icons.rpack
 rgui-iconc compile-theme ./theme --size 48 --scale 1 -o icons.rpack
+rgui-iconc import ./bundle --theme Nombre --license ./LICENSE --size 48 --scale 1
 rgui-iconc verify icons.rpack
 rgui-iconc detect
 rgui-iconc install icons.rpack --name Ejemplo --license ./LICENSE
@@ -17,8 +18,10 @@ rgui-iconc remove Ejemplo
 ```
 
 `compile` sólo acepta directorios planos de SVG compatibles con el subconjunto
-existente. No importa automáticamente un tema FreeDesktop ni archivos
-comprimidos. `detect` lee metadatos de carpetas de temas conocidas bajo demanda.
+existente. `import` busca `index.theme` a profundidad acotada en un directorio
+local, exige elegir variante si hay varias, compila sólo el tamaño/escala
+solicitados y exige licencia explícita. No importa archivos comprimidos.
+`detect` lee metadatos de carpetas de temas conocidas bajo demanda.
 `install` exige una licencia, valida el paquete, publica por staging con
 rename sin reemplazo en Linux, y rehúsa sobrescribir nombres existentes.
 
