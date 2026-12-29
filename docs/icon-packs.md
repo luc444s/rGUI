@@ -13,6 +13,7 @@ rgui-iconc detect
 rgui-iconc install icons.rpack --name Ejemplo --license ./LICENSE
 rgui-iconc list
 rgui-iconc inspect Ejemplo
+rgui-iconc remove Ejemplo
 ```
 
 `compile` sólo acepta directorios planos de SVG compatibles con el subconjunto
