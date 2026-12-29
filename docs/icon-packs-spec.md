@@ -76,6 +76,9 @@ implementado; no constituye una declaración de compatibilidad FreeDesktop.
    preview, asociaciones MIME y comandos `:icons` en el parser Vim existente;
    preservar iconos nativos como fallback. La importación costosa no debe
    bloquear la UI ni dejar procesos sin recoger.
+   Ya existe una vista previa opt-in por `RFILES_ICON_PACK` de 14 nombres
+   comunes, sin selector de Settings ni cambio en caliente. Sigue siendo
+   provisional hasta codificar viewBox, tamaños y metadatos en RPACK.
 
 ## Validación y entregables
 
