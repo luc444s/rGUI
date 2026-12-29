@@ -11,8 +11,12 @@ estándar; no compila los temas encontrados ni crea procesos residentes.
 `resolve_svg` busca sólo en los directorios declarados, prioriza tamaño y
 escala y acepta aliases simbólicos únicamente cuando permanecen dentro del
 árbol del tema. Los PNG se omiten para que la aplicación use su fallback.
+`rgui-iconc compile-theme DIR --size 48 --scale 1 -o icons.rpack` compila
+únicamente los SVG del tema elegido y la escala solicitada; no importa
+variantes ni temas heredados. Los SVG incompatibles generan error, no una
+representación truncada.
 
-**Todavía no instala temas ni resuelve herencia automáticamente en el filesystem**.
+**Todavía no importa temas completos ni resuelve herencia automáticamente en el filesystem**.
 Faltan variantes, resolución completa de aliases, lectura de MIME,
 importación de archivos comprimidos y licencias. No escanear todos los temas
 al arrancar una aplicación.

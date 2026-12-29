@@ -7,6 +7,7 @@ Ni `rgui-core` ni las aplicaciones que no usan iconos dependen de estos crates.
 
 ```sh
 rgui-iconc compile ./icons -o icons.rpack
+rgui-iconc compile-theme ./theme --size 48 --scale 1 -o icons.rpack
 rgui-iconc verify icons.rpack
 rgui-iconc detect
 rgui-iconc install icons.rpack --name Ejemplo --license ./LICENSE
