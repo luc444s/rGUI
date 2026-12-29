@@ -266,6 +266,12 @@ impl App {
         ) {
             state.data_device = Some(manager.get_data_device(seat, &q, ()));
         }
+        if let (Some(manager), Some(seat)) = (
+            state.globals.primary_selection_manager.as_ref(),
+            state.globals.seat.as_ref(),
+        ) {
+            state.primary_device = Some(manager.get_device(seat, &q, ()));
+        }
         let (drop_reader, drop_writer) = UnixStream::pair()?;
         drop_reader.set_nonblocking(true)?;
         state.drop_wake = Some(drop_writer);
@@ -350,6 +356,24 @@ impl App {
 impl Drop for App {
     fn drop(&mut self) {
         cleanup_drag_source(&mut self.state);
+        if let Some(ds) = self.state.clipboard_source.take() {
+            ds.source.destroy();
+        }
+        if let Some(offer) = self.state.clipboard_offer.take() {
+            offer.offer.destroy();
+        }
+        if let Some(ds) = self.state.primary_source.take() {
+            ds.source.destroy();
+        }
+        if let Some(offer) = self.state.primary_pending.take() {
+            offer.offer.destroy();
+        }
+        if let Some(offer) = self.state.primary_offer.take() {
+            offer.offer.destroy();
+        }
+        if let Some(device) = self.state.primary_device.take() {
+            device.destroy();
+        }
         if let Some(offer) = self.state.dnd_offer.take() {
             offer.offer.destroy();
         }

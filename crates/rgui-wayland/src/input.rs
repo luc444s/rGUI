@@ -91,6 +91,7 @@ impl Dispatch<wl_touch::WlTouch, ()> for State {
                 y,
                 ..
             } => {
+                state.last_serial = Some(serial);
                 if state.touch_contact.is_none() {
                     state.touch_contact = Some((id, surface.clone()));
                     state.touch_events.push(TouchEvent::Down {
@@ -123,7 +124,8 @@ impl Dispatch<wl_touch::WlTouch, ()> for State {
                 }
             }
             wl_touch::Event::Cancel => {
-                if state.touch_contact.take().is_some() {
+                let had_contact = state.touch_contact.take().is_some();
+                if had_contact {
                     state.touch_events.push(TouchEvent::Cancel);
                 }
             }
@@ -142,10 +144,12 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for State {
     ) {
         match event {
             wl_keyboard::Event::Key {
+                serial,
                 key,
                 state: WEnum::Value(key_state),
                 ..
             } => {
+                state.last_serial = Some(serial);
                 let mods = state.modifiers;
                 let locked = state.locked_modifiers;
                 state.keys.push(KeyEvent {
@@ -156,6 +160,9 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for State {
                     alt: mods & 8 != 0,
                     caps: locked & 2 != 0,
                 });
+            }
+            wl_keyboard::Event::Enter { serial, .. } => {
+                state.last_serial = Some(serial);
             }
             wl_keyboard::Event::Modifiers { mods_depressed, mods_locked, .. } => {
                 state.modifiers = mods_depressed;
@@ -183,10 +190,16 @@ impl Dispatch<wl_pointer::WlPointer, ()> for State {
                 ..
             } => {
                 state.pointer_enter_serial = Some(serial);
-                if state.text_cursor {
-                    if let Some(device) = state.cursor_shape_device.as_ref() {
-                        device.set_shape(serial, wp_cursor_shape_device_v1::Shape::Text);
-                    }
+                state.last_serial = Some(serial);
+                if let Some(device) = state.cursor_shape_device.as_ref() {
+                    device.set_shape(
+                        serial,
+                        if state.text_cursor {
+                            wp_cursor_shape_device_v1::Shape::Text
+                        } else {
+                            wp_cursor_shape_device_v1::Shape::Default
+                        },
+                    );
                 }
                 state.pointer_offset = state
                     .independent_surface
@@ -225,19 +238,26 @@ impl Dispatch<wl_pointer::WlPointer, ()> for State {
                 button: 0x110,
                 state: WEnum::Value(wl_pointer::ButtonState::Pressed),
                 ..
-            } => state
-                .presses
-                .push((serial, state.pointer.0, state.pointer.1)),
+            } => {
+                state.last_serial = Some(serial);
+                state
+                    .presses
+                    .push((serial, state.pointer.0, state.pointer.1));
+            }
             wl_pointer::Event::Button {
                 button: 0x110,
                 state: WEnum::Value(wl_pointer::ButtonState::Released),
                 ..
             } => state.releases.push(state.pointer),
             wl_pointer::Event::Button {
+                serial,
                 button: 0x111,
                 state: WEnum::Value(wl_pointer::ButtonState::Pressed),
                 ..
-            } => state.right_presses.push((state.pointer.0, state.pointer.1)),
+            } => {
+                state.last_serial = Some(serial);
+                state.right_presses.push((state.pointer.0, state.pointer.1));
+            }
             _ => {}
         }
     }
@@ -309,15 +329,13 @@ impl App {
                 .find(|plane| &plane.surface == surface)
             {
                 (plane.bounds.x, plane.bounds.y)
-            } else if let Some(plane) = hybrid
-                .panels
-                .iter()
-                .flatten()
-                .find(|plane| &plane.surface == surface)
-            {
-                (plane.bounds.x, plane.bounds.y)
             } else {
-                return None;
+                let plane = hybrid
+                    .panels
+                    .iter()
+                    .flatten()
+                    .find(|plane| &plane.surface == surface)?;
+                (plane.bounds.x, plane.bounds.y)
             }
         } else {
             return None;

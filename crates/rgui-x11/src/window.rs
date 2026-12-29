@@ -63,6 +63,48 @@ impl App {
         self.close = true;
     }
 
+    /// Ask the window manager to iconify this window.
+    pub fn minimize(&mut self) {
+        let message = create::intern(self.conn, "WM_CHANGE_STATE").unwrap_or(0);
+        self.send_window_manager_message(message, [3, 0, 0, 0, 0]);
+    }
+
+    /// Toggle horizontal and vertical maximization through EWMH.
+    pub fn toggle_maximize(&mut self) {
+        let message = create::intern(self.conn, "_NET_WM_STATE").unwrap_or(0);
+        let horizontal = create::intern(self.conn, "_NET_WM_STATE_MAXIMIZED_HORZ").unwrap_or(0);
+        let vertical = create::intern(self.conn, "_NET_WM_STATE_MAXIMIZED_VERT").unwrap_or(0);
+        if horizontal == 0 || vertical == 0 {
+            return;
+        }
+        self.send_window_manager_message(message, [2, horizontal, vertical, 1, 0]);
+    }
+
+    fn send_window_manager_message(&self, message: u32, data: [u32; 5]) {
+        if message == 0 {
+            return;
+        }
+        let event = xcb_client_message_event_t {
+            response_type: XCB_CLIENT_MESSAGE,
+            format: 32,
+            sequence: 0,
+            window: self.window,
+            type_: message,
+            data,
+        };
+        let mask = XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT | XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY;
+        unsafe {
+            xcb_send_event(
+                self.conn,
+                0,
+                (*self.screen).root,
+                mask,
+                &event as *const xcb_client_message_event_t as *const libc::c_char,
+            );
+            xcb_flush(self.conn);
+        }
+    }
+
     pub fn bounds(&self) -> Rect {
         Rect::new(0, 0, self.width, self.height)
     }

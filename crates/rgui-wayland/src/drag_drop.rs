@@ -14,7 +14,7 @@ impl Dispatch<wl_data_device_manager::WlDataDeviceManager, ()> for State {
 impl Dispatch<wl_data_source::WlDataSource, ()> for State {
     fn event(
         state: &mut Self,
-        _: &wl_data_source::WlDataSource,
+        source: &wl_data_source::WlDataSource,
         event: wl_data_source::Event,
         _: &(),
         _: &Connection,
@@ -22,31 +22,44 @@ impl Dispatch<wl_data_source::WlDataSource, ()> for State {
     ) {
         match event {
             wl_data_source::Event::Send { mime_type, fd } => {
-                let bytes = state
+                let bytes = if let Some(ds) = state
                     .drag_source
                     .as_ref()
-                    .and_then(|ds| {
-                        ds.payload
-                            .iter()
-                            .find(|(mime, _)| *mime == mime_type)
-                            .map(|(_, bytes)| bytes.clone())
-                    })
-                    .unwrap_or_default();
+                    .filter(|ds| &ds.source == source)
+                {
+                    ds.payload
+                        .iter()
+                        .find(|(mime, _)| *mime == mime_type)
+                        .map(|(_, bytes)| bytes.clone())
+                        .unwrap_or_default()
+                } else if let Some(ds) = state
+                    .clipboard_source
+                    .as_ref()
+                    .filter(|ds| &ds.source == source)
+                {
+                    ds.bytes.clone()
+                } else {
+                    Vec::new()
+                };
                 std::thread::spawn(move || {
                     let mut file = File::from(fd);
                     let _ = file.write_all(&bytes);
                 });
             }
-            wl_data_source::Event::Action { dnd_action } => {
-                if let WEnum::Value(action) = dnd_action {
-                    state.drag_action = Some(action);
-                }
+            wl_data_source::Event::Action {
+                dnd_action: WEnum::Value(action),
+            } => {
+                state.drag_action = Some(action);
             }
             wl_data_source::Event::Cancelled => {
-                state.source_finished_event = Some(false);
-                cleanup_drag_source(state);
+                handle_source_cancelled(state, source);
             }
-            wl_data_source::Event::DndFinished => {
+            wl_data_source::Event::DndFinished
+                if state
+                    .drag_source
+                    .as_ref()
+                    .is_some_and(|ds| &ds.source == source) =>
+            {
                 let moved = state.drag_action == Some(wl_data_device_manager::DndAction::Move);
                 state.source_finished_event = Some(moved);
                 cleanup_drag_source(state);
@@ -55,6 +68,25 @@ impl Dispatch<wl_data_source::WlDataSource, ()> for State {
         }
     }
 }
+fn handle_source_cancelled(state: &mut State, source: &wl_data_source::WlDataSource) {
+    if state
+        .drag_source
+        .as_ref()
+        .is_some_and(|ds| &ds.source == source)
+    {
+        state.source_finished_event = Some(false);
+        cleanup_drag_source(state);
+    } else if state
+        .clipboard_source
+        .as_ref()
+        .is_some_and(|ds| &ds.source == source)
+    {
+        if let Some(ds) = state.clipboard_source.take() {
+            ds.source.destroy();
+        }
+    }
+}
+
 impl Dispatch<wl_data_offer::WlDataOffer, ()> for State {
     fn event(
         state: &mut Self,
@@ -66,18 +98,21 @@ impl Dispatch<wl_data_offer::WlDataOffer, ()> for State {
     ) {
         match event {
             wl_data_offer::Event::Offer { mime_type } => {
-                if let Some(current) = state.dnd_offer.as_mut() {
+                for current in [state.dnd_offer.as_mut(), state.clipboard_offer.as_mut()]
+                    .into_iter()
+                    .flatten()
+                {
                     if &current.offer == offer {
-                        current.mimes.push(mime_type);
+                        current.mimes.push(mime_type.clone());
                     }
                 }
             }
-            wl_data_offer::Event::Action { dnd_action } => {
-                if let WEnum::Value(action) = dnd_action {
-                    if let Some(current) = state.dnd_offer.as_mut() {
-                        if &current.offer == offer {
-                            current.action = Some(action);
-                        }
+            wl_data_offer::Event::Action {
+                dnd_action: WEnum::Value(action),
+            } => {
+                if let Some(current) = state.dnd_offer.as_mut() {
+                    if &current.offer == offer {
+                        current.action = Some(action);
                     }
                 }
             }
@@ -116,37 +151,39 @@ impl Dispatch<wl_data_device::WlDataDevice, ()> for State {
                 });
             }
             Event::Enter {
-                serial, x, y, id, ..
+                serial,
+                x,
+                y,
+                id: Some(offer),
+                ..
             } => {
-                if let Some(offer) = id {
-                    if state
-                        .dnd_offer
-                        .as_ref()
-                        .is_none_or(|current| current.offer != offer)
-                    {
-                        if let Some(old) = state.dnd_offer.take() {
-                            old.offer.destroy();
-                        }
-                        state.dnd_offer = Some(DropOfferState {
-                            offer,
-                            mimes: Vec::new(),
-                            action: None,
-                        });
+                if state
+                    .dnd_offer
+                    .as_ref()
+                    .is_none_or(|current| current.offer != offer)
+                {
+                    if let Some(old) = state.dnd_offer.take() {
+                        old.offer.destroy();
                     }
-                    let accepts = state
-                        .dnd_offer
-                        .as_ref()
-                        .is_some_and(|current| current.mimes.iter().any(|m| m == "text/uri-list"));
-                    if accepts {
-                        if let Some(current) = state.dnd_offer.as_ref() {
-                            accept_offer(current, serial);
-                        }
-                    }
-                    state.dnd_hover = accepts;
-                    state.dnd_serial = Some(serial);
-                    state.dnd_pos = (x, y);
-                    state.drag_enter_event = Some((x, y, accepts));
+                    state.dnd_offer = Some(DropOfferState {
+                        offer,
+                        mimes: Vec::new(),
+                        action: None,
+                    });
                 }
+                let accepts = state
+                    .dnd_offer
+                    .as_ref()
+                    .is_some_and(|current| current.mimes.iter().any(|m| m == "text/uri-list"));
+                if accepts {
+                    if let Some(current) = state.dnd_offer.as_ref() {
+                        accept_offer(current, serial);
+                    }
+                }
+                state.dnd_hover = accepts;
+                state.dnd_serial = Some(serial);
+                state.dnd_pos = (x, y);
+                state.drag_enter_event = Some((x, y, accepts));
             }
             Event::Motion { x, y, .. } => {
                 state.dnd_pos = (x, y);
@@ -208,15 +245,26 @@ impl Dispatch<wl_data_device::WlDataDevice, ()> for State {
                 );
             }
             Event::Selection { id } => {
+                if let Some(old) = state.clipboard_offer.take() {
+                    old.offer.destroy();
+                }
                 if let Some(offer) = id {
                     if state
                         .dnd_offer
                         .as_ref()
                         .is_some_and(|current| current.offer == offer)
                     {
-                        state.dnd_offer = None;
+                        state.clipboard_offer = state.dnd_offer.take();
+                    } else {
+                        if let Some(old) = state.dnd_offer.take() {
+                            old.offer.destroy();
+                        }
+                        state.clipboard_offer = Some(DropOfferState {
+                            offer,
+                            mimes: Vec::new(),
+                            action: None,
+                        });
                     }
-                    offer.destroy();
                 }
             }
             _ => {}
