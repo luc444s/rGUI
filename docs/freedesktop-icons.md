@@ -11,14 +11,15 @@ estándar; no compila los temas encontrados ni crea procesos residentes.
 `resolve_svg` busca sólo en los directorios declarados, prioriza tamaño y
 escala y acepta aliases simbólicos únicamente cuando permanecen dentro del
 árbol del tema. Los PNG se omiten para que la aplicación use su fallback.
-`rgui-iconc compile-theme DIR --size 48 --scale 1 -o icons.rpack` compila
-únicamente los SVG del tema elegido y la escala solicitada; no importa
-variantes ni temas heredados. Los SVG incompatibles generan error, no una
-representación truncada.
-`rgui-iconc import DIR --license FILE [--theme VARIANTE]` descubre
-`index.theme` anidados hasta cuatro niveles, exige selección si hay varias
-variantes e instala el resultado en el directorio de rGUI; nunca ejecuta
-scripts de terceros. Sólo admite directorios locales actualmente.
+`rgui-iconc compile-theme DIR --size 48 --scale 1 --license FILE
+[--license-id ID] -o icons.rpack` compila únicamente los SVG del tema elegido
+y la escala solicitada, incrustando nombre del tema, viewBox, tamaño/licencia;
+no importa variantes ni temas heredados. Los SVG incompatibles generan error,
+no una representación truncada.
+`rgui-iconc import DIR --license FILE [--license-id ID] [--theme VARIANTE]`
+descubre `index.theme` anidados hasta cuatro niveles, exige selección si hay
+varias variantes e instala el resultado en el directorio de rGUI; nunca
+ejecuta scripts de terceros. Sólo admite directorios locales actualmente.
 
 **Todavía no importa temas completos ni resuelve herencia automáticamente en el filesystem**.
 Faltan variantes, resolución completa de aliases, lectura de MIME,

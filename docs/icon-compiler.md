@@ -8,8 +8,8 @@ producir distintos formatos sin volver a parsear el SVG. `compile_file`
 genera la salida Rust original mediante ese mismo callback; si devuelve
 un error, el receptor de `compile_with` debe descartar los comandos
 parciales recibidos.
-`compile_pack` usa el mismo callback para codificar la geometría RPACK
-provisional; `rgui-icons` la lee sin enlazar el parser SVG.
+`compile_pack`/`compile_pack_with` usan el mismo callback para codificar la geometría RPACK v2
+RPACK v2 con metadatos y viewBox; `rgui-icons` la lee sin enlazar el parser SVG.
 
 La compilación genera código Rust estático, sin rasterización al iniciar ni
 durante la pintura. El parser de rutas también lo utiliza rfiles para sus

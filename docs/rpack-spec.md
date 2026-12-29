@@ -1,63 +1,84 @@
-# RPACK — geometría v1 provisional, NO distribuir aún
+# RPACK v2 — formato binario de paquetes de iconos
 
-**Estado:** codec geométrico interno funcional en `rgui-iconc`/`rgui-icons`.
-Faltan metadata/licencias, aliases, tamaños, variantes y pruebas entre
-arquitecturas. No distribuir todavía paquetes v1 como formato definitivo.
+**Estado:** implementado y validado por `rgui-icons`; el escritor está en
+`rgui-iconc`. El formato ya no es "sólo geometría": incluye viewBox, tamaño,
+escala, título, licencia y texto de licencia, y aliases. La importación de
+archivos comprimidos y la resolución FreeDesktop completa siguen fuera de este
+documento.
 
-## Reglas del formato
+## Reglas generales
 
-- Enteros en little endian, sin estructuras Rust serializadas ni punteros.
-- Cadenas UTF-8 con longitud explícita; rechazar UTF-8 inválido y NUL en
-  nombres, licencias y metadatos. Nombres y offsets sin duplicados ambiguos.
-- Coordenadas de geometría como `f32` IEEE 754 finitos; rechazar NaN e
-  infinito. Escala, viewBox y longitudes positivas y acotadas.
-- Magic `RPACK\0\0\0`, versión mayor/menor, flags de capacidades; rechazar
-  versiones mayores o flags no conocidos.
-- Header incluye longitud total y offsets de secciones. El lector valida
-  índices, nombres y geometrías con aritmética comprobada **antes** de exponer
-  referencias. Sólo hay índice y datos en la versión provisional.
-- Iconos ordenados por nombre UTF-8; búsqueda binaria. Cada icono referencia
-  geometría (`IconOp` de rgui-draw: rect, circle, path de segmentos).
-  Identidad de geometrías deduplicada al compilar. Tamaños, viewBox,
-  variantes, aliases y herencia siguen pendientes.
-- Las rutas de archivos, offsets solapados, índices fuera de rango y ciclos
-  de aliases/herencia son inválidos. El lector impone límites explícitos a
-  bytes, entradas, segmentos, profundidad y strings.
-- Tamaños y orden actuales **byte por byte**, sin padding:
+- Little endian, sin punteros, `repr(Rust)` ni serialización ABI.
+- Magic `RPACK\0\0\0`, versión `2`, flags `0`. Versiones o flags desconocidos
+  se rechazan.
+- Validación completa antes de exponer iconos: offsets, longitudes, tablas
+  contiguas canónicas, CRC32 de todos los bytes posteriores a la cabecera,
+  UTF-8, NUL, rangos de strings, geometrías y índices.
+- Strings de nombre: 1–255 bytes, sin NUL, orden estrictamente creciente.
+  Valores de metadatos: hasta 64 KiB cada uno, sin NUL.
+- Todos los offsets son absolutos desde el inicio del archivo.
 
-| Offset | Tipo | Cabecera (32 bytes) |
+## Cabecera (64 bytes)
+
+| Offset | Tipo | Campo |
 | ---: | --- | --- |
 | 0 | `[u8; 8]` | `RPACK\0\0\0` |
-| 8 | `u16` | versión `1` |
+| 8 | `u16` | versión `2` |
 | 10 | `u16` | flags `0` |
 | 12 | `u32` | longitud total |
 | 16 | `u32` | cantidad de iconos |
-| 20 | `u32` | offset índice `32` |
-| 24 | `u32` | offset datos `32 + 16 * iconos` |
-| 28 | `u32` | reservado `0` |
+| 20 | `u32` | cantidad de aliases |
+| 24 | `u32` | cantidad de geometrías |
+| 28 | `u32` | cantidad de metadatos |
+| 32 | `u32` | offset tabla de iconos (`64`) |
+| 36 | `u32` | offset tabla de aliases |
+| 40 | `u32` | offset tabla de geometrías |
+| 44 | `u32` | offset tabla de metadatos |
+| 48 | `u32` | offset área de datos |
+| 52 | `u32` | CRC32 IEEE de `bytes[64..total]` |
+| 56 | `u32` | reservado `0` |
+| 60 | `u32` | reservado `0` |
 
-Cada entrada de índice ocupa 16 bytes: `u32 name_offset`, `u16 name_len`,
-`u16 op_count`, `u32 geometry_offset`, `u32 geometry_len`. Todos los offsets
-son absolutos desde el inicio del archivo. El área de datos contiene nombres
-UTF-8 y comandos geométricos; varios iconos pueden referir el mismo bloque
-de comandos. La geometría es la concatenación de `op_count` comandos:
+Las tablas aparecen en el orden iconos, aliases, geometrías, metadatos, sin
+padding. El área de datos contiene nombres, valores de metadatos y geometrías
+deduplicadas; cada offset debe apuntar dentro de ella.
 
-- Prefijo: `u8 kind` (`0` rect, `1` círculo, `2` path), seguido de RGBA
-  `[u8;4]`.
-- Rect: `x,y,w,h,r` como cinco `f32`.
-- Círculo: `x,y,r` como tres `f32`.
-- Path: `u8 fill` (`0` o `1`), `f32 width`, `u16 edge_count`, luego
-  `edge_count` grupos `ax,ay,bx,by` de cuatro `f32` cada uno.
+## Entrada de icono (36 bytes)
 
-Límites: 64 MiB por paquete, 65 535 iconos, 255 bytes por nombre,
+| Offset | Tipo | Campo |
+| ---: | --- | --- |
+| 0 | `u32` | offset del nombre |
+| 4 | `u16` | longitud del nombre |
+| 6 | `u16` | cantidad de operaciones |
+| 8 | `u32` | índice de geometría |
+| 12 | `u16` | tamaño nominal (`1..=4096`) |
+| 14 | `u16` | escala (`1..=16`) |
+| 16 | `[f32; 4]` | viewBox `x, y, w, h`; `w,h > 0` y finitos |
+| 32 | `u32` | flags `0` |
+
+## Alias (12 bytes)
+
+`u32 name_offset`, `u16 name_len`, `u16 reserved=0`, `u32 target_icon_index`.
+Se ordenan por nombre, no pueden colisionar con iconos ni con otro alias, y
+el destino debe existir. `resolve` busca primero iconos y después aliases.
+
+## Geometría (12 bytes)
+
+`u32 offset`, `u32 len`, `u32 reserved=0`. Cada rango es único (deduplicado),
+no vacío, finito y cabe en el paquete. La concatenación de operaciones sigue
+el códec original `IconOp`: prefijo `u8 kind` (0 rect, 1 círculo, 2 path) y
+RGBA, luego cinco/tres/uno+`u16`+float+segmentos respectivamente. Límites:
 4 MiB de geometría por icono, 4096 operaciones y 8192 segmentos por path.
-Nombres estrictamente crecientes; no se aceptan floats no finitos ni bytes
-sobrantes en una secuencia geométrica. Resolver un icono y llamar a `prepare`
-decodifica sus paths **una vez**; `visit` entrega `IconOp` prestados sin
-asignaciones adicionales por frame.
+Floats no finitos se rechazan.
 
-El compilador `rgui-iconc` debe producir la geometría intermedia **una sola
-vez** y usarla tanto para generar las expresiones Rust existentes como para
-escribir RPACK. `rgui-icons` sólo leerá el binario, sin depender del parser
-SVG. El uso de `mmap` queda sujeto a medidas de latencia y PSS; no forma
-parte del contrato v1.
+## Metadatos (16 bytes)
+
+`u32 key_offset`, `u16 key_len`, `u16 value_len`, `u32 value_offset`,
+`u32 reserved=0`. Claves conocidas y ordenadas: `author`, `description`,
+`license`, `license-text`, `source`, `title`. `title` y `license` son
+obligatorios; los demás son opcionales. La CLI exige un archivo de licencia y
+lo incrusta en `license-text`; `install` rechaza paquetes sin licencia
+incrustada y conserva además una copia externa en `licenses/LICENSE`.
+
+Límites globales: 64 MiB, 65 535 iconos, 65 535 aliases, 65 535 geometrías,
+16 metadatos, 64 KiB por texto. El lector no usa `mmap` ni parser SVG.

@@ -6,9 +6,9 @@ Los crates son opcionales: `rgui-iconc` compila SVG bajo demanda y lee
 Ni `rgui-core` ni las aplicaciones que no usan iconos dependen de estos crates.
 
 ```sh
-rgui-iconc compile ./icons -o icons.rpack
-rgui-iconc compile-theme ./theme --size 48 --scale 1 -o icons.rpack
-rgui-iconc import ./bundle --theme Nombre --license ./LICENSE --size 48 --scale 1
+rgui-iconc compile ./icons --license ./LICENSE --license-id CC0-1.0 --title Demo -o icons.rpack
+rgui-iconc compile-theme ./theme --size 48 --scale 1 --license ./LICENSE --license-id CC0-1.0 -o icons.rpack
+rgui-iconc import ./bundle --theme Nombre --license ./LICENSE --license-id CC0-1.0 --size 48 --scale 1
 rgui-iconc verify icons.rpack
 rgui-iconc detect
 rgui-iconc install icons.rpack --name Ejemplo --license ./LICENSE
@@ -30,9 +30,10 @@ La instalación por usuario está en `$XDG_DATA_HOME/rgui/icon-packs/` (o
 `%LOCALAPPDATA%\rgui\icon-packs\` en Windows. Cada instalación guarda
 `icons.rpack`, `manifest.json` y `licenses/LICENSE`.
 
-**El formato todavía es provisional:** no lleva licencias, viewBox, tamaños,
-variantes ni aliases dentro del binario. La licencia se guarda en el
-manifiesto externo y los SVG rechazados bloquean la compilación solicitada.
-No usarlo aún como sustituto de un importador universal FreeDesktop. Ver
-`rpack-spec.md`, `freedesktop-icons.md` e `icon-packs-spec.md` para límites,
-seguridad y trabajo pendiente.
+**RPACK v2 ya incrusta** título, identificador y texto de licencia, viewBox,
+tamaño, escala y aliases; la CLI exige licencia y `install` la verifica. Los
+SVG rechazados bloquean la compilación solicitada. **Sigue pendiente** la
+importación de archivos comprimidos (ZIP/tar), variantes/herencia FreeDesktop
+completas y la resolución MIME amplia; no presentarlo aún como sustituto de
+un importador universal. Ver `rpack-spec.md`, `freedesktop-icons.md` e
+`icon-packs-spec.md` para límites, seguridad y trabajo pendiente.

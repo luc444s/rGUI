@@ -43,7 +43,7 @@ implementado; no constituye una declaración de compatibilidad FreeDesktop.
    elegidos explícitamente, con índices y geometría prestada cuando sea seguro.
    `rgui-draw` sólo conserva geometría y dibujo; el explorador y sus MIME
    permanecen en rfiles. Ninguna nueva dependencia de iconos en `rgui-core`.
-3. RPACK v1: little endian; cabecera con magic `RPACK\0`, versión, flags,
+3. RPACK v2: little endian; cabecera con magic `RPACK\0`, versión, flags,
    longitud total y offsets/longitudes de secciones. Tablas separadas de
    metadatos UTF-8, cadenas, índice de iconos ordenado por nombre/tamaño/escala,
    aliases, geometrías deduplicadas y licencias. Registros numéricos de tamaño
@@ -51,7 +51,8 @@ implementado; no constituye una declaración de compatibilidad FreeDesktop.
    punteros, `repr(Rust)`, ni deserialización ABI. Validar con suma comprobada
    todos los rangos, solapamientos, índices y ciclos **antes de exponer datos**.
    Flags y versiones desconocidos se rechazan. Definir los bytes exactos en
-   `docs/rpack-spec.md` antes de publicar paquetes v1.
+   `docs/rpack-spec.md` (implementado en v2 con metadatos, viewBox, tamaño,
+   aliases y CRC32).
 4. FreeDesktop: `rgui-iconc::freedesktop` ya analiza `index.theme` por secciones,
    tamaños, escalas y herencia protegida de ciclos; falta conectar el
    filesystem y la selección efectiva de recursos. Declarar sólo directorios
@@ -70,15 +71,17 @@ implementado; no constituye una declaración de compatibilidad FreeDesktop.
    `~/.local/share/rgui/icon-packs`) y datos locales por usuario en Windows.
    Sin daemon, tareas periódicas ni worker permanente. La CLI usa exactamente
    la biblioteca del importador; `rgui-icons` no depende de ella.
-   `install_at` ya valida RPACK y exige licencia adjunta; la incorporación
-   de metadatos/licencias dentro del formato final sigue pendiente.
+   `install_at` valida RPACK v2, exige licencia incrustada (texto y
+   identificador) y conserva además la licencia adjunta. `compile`,
+   `compile-theme` e `import` exigen archivo de licencia.
 7. rfiles: sólo después de verificar lector/importador, añadir selección,
    preview, asociaciones MIME y comandos `:icons` en el parser Vim existente;
    preservar iconos nativos como fallback. La importación costosa no debe
    bloquear la UI ni dejar procesos sin recoger.
-   Ya existe una vista previa opt-in por `RFILES_ICON_PACK` de 14 nombres
-   comunes, sin selector de Settings ni cambio en caliente. Sigue siendo
-   provisional hasta codificar viewBox, tamaños y metadatos en RPACK.
+   Ya existe vista opt-in por `RFILES_ICON_PACK`, comandos Vim `:icons` y
+   selector en Settings, todo con fallback nativo. Usa viewBox/tamaño/escala
+   incrustados; faltan importación comprimida, herencia FreeDesktop completa,
+   asociaciones MIME amplias y benchmark formal.
 
 ## Validación y entregables
 
