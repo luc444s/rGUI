@@ -20,6 +20,11 @@ cargo run --manifest-path vendor/rgui-iconc/Cargo.toml -- \
 
 Esta versión sólo admite el subconjunto SVG usado por esos iconos: paths
 aproximados por segmentos, rectángulos, círculos, colores `#rrggbb` y opacidad.
+Rechaza elementos y atributos SVG desconocidos (incluidas referencias externas),
+paths incompletos o con instrucciones no admitidas, y limita la entrada a
+256 KiB, 4096 formas y 8192 segmentos por path. Esto **no** constituye
+una validación SVG universal ni permite importar temas externos de forma
+segura. No confiar en este compilador para SVG ajenos.
 **No** admite aún importación FreeDesktop, paquetes RPACK ni SVG arbitrario.
 No usarla para instalar temas externos hasta añadir validación estricta de
 todos los elementos y atributos no admitidos.
