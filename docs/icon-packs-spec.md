@@ -52,7 +52,9 @@ implementado; no constituye una declaración de compatibilidad FreeDesktop.
    todos los rangos, solapamientos, índices y ciclos **antes de exponer datos**.
    Flags y versiones desconocidos se rechazan. Definir los bytes exactos en
    `docs/rpack-spec.md` antes de publicar paquetes v1.
-4. FreeDesktop: analizar `index.theme` por secciones y declarar sólo directorios
+4. FreeDesktop: `rgui-iconc::freedesktop` ya analiza `index.theme` por secciones,
+   tamaños, escalas y herencia protegida de ciclos; falta conectar el
+   filesystem y la selección efectiva de recursos. Declarar sólo directorios
    listados en `Directories`/`ScaledDirectories`, con tamaño, escala, tipo y
    rango. Elegir por distancia especificada (Fixed, Scalable, Threshold),
    después herencia ordenada y `hicolor`, con protección de ciclos.
