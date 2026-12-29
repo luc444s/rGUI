@@ -8,6 +8,8 @@ producir distintos formatos sin volver a parsear el SVG. `compile_file`
 genera la salida Rust original mediante ese mismo callback; si devuelve
 un error, el receptor de `compile_with` debe descartar los comandos
 parciales recibidos.
+El compilador acepta además `class`, `fill-rule`, transformaciones afines básicas
+(`matrix`, `translate`, `scale`, `rotate`) y `currentColor` con color explícito.
 `compile_pack`/`compile_pack_with` usan el mismo callback para codificar la geometría RPACK v2
 RPACK v2 (beta) con metadatos y viewBox; `rgui-icons` la lee sin enlazar el parser SVG.
 
