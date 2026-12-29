@@ -18,9 +18,11 @@ rgui-iconc remove Ejemplo
 ```
 
 `compile` sólo acepta directorios planos de SVG compatibles con el subconjunto
-existente. `import` busca `index.theme` a profundidad acotada en un directorio
-local, exige elegir variante si hay varias, compila sólo el tamaño/escala
-solicitados y exige licencia explícita. No importa archivos comprimidos.
+existente. `import` acepta un directorio o un archivo `.zip`, `.tar`, `.tar.gz`
+o `.tar.xz`, extrae en un directorio temporal privado con límites de entradas,
+tamaño, profundidad, rutas y colisiones (rechaza enlaces y archivos especiales),
+busca `index.theme` a profundidad acotada, exige elegir variante si hay varias,
+compila sólo el tamaño/escala solicitados y exige licencia explícita.
 `detect` lee metadatos de carpetas de temas conocidas bajo demanda.
 `install` exige una licencia, valida el paquete, publica por staging con
 rename sin reemplazo en Linux, y rehúsa sobrescribir nombres existentes.
@@ -33,7 +35,9 @@ La instalación por usuario está en `$XDG_DATA_HOME/rgui/icon-packs/` (o
 **RPACK v2 ya incrusta** título, identificador y texto de licencia, viewBox,
 tamaño, escala y aliases; la CLI exige licencia y `install` la verifica. Los
 SVG rechazados bloquean la compilación solicitada. **Sigue pendiente** la
-importación de archivos comprimidos (ZIP/tar), variantes/herencia FreeDesktop
-completas y la resolución MIME amplia; no presentarlo aún como sustituto de
-un importador universal. Ver `rpack-spec.md`, `freedesktop-icons.md` e
+selección/mezcla de variantes y herencia FreeDesktop completas, la resolución
+MIME amplia y los benchmarks formales; no presentarlo aún como sustituto de
+un importador universal. Los archivos comprimidos se amplían sólo a un
+directorio temporal bajo `target_root` (sin enlaces ni rutas hostiles) y se
+eliminan siempre al terminar o fallar. Ver `rpack-spec.md`, `freedesktop-icons.md` e
 `icon-packs-spec.md` para límites, seguridad y trabajo pendiente.

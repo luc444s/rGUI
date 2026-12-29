@@ -61,12 +61,13 @@ implementado; no constituye una declaración de compatibilidad FreeDesktop.
    después herencia ordenada y `hicolor`, con protección de ciclos.
    Enumeración XDG bajo demanda, sin compilar automáticamente temas del sistema.
    Iconos raster no compilables se omiten con diagnóstico y fallback.
-5. Importación: ZIP, tar.gz, tar.xz, directorio y RPACK deben compartir una
-   canalización de validación/instalación. Nunca ejecutar código del tema.
-   Límites explícitos de número de entradas, bytes comprimidos/expandidos,
-   SVG, profundidad, cantidad de segmentos, metadatos y disco; rechazar
-   rutas absolutas, traversal, enlaces fuera del árbol y colisiones. Publicar
-   por staging en el mismo filesystem y rename atómico, preservando licencias.
+5. Importación: ZIP, tar, tar.gz, tar.xz y directorio comparten la
+   canalización de validación/instalación (RPACK entra por `install`). Nunca ejecutar código del tema.
+   Límites explícitos de número de entradas (8192), bytes comprimidos/expandidos
+   (64 MiB), SVG, profundidad (8), cantidad de segmentos, metadatos y disco;
+   se rechazan rutas absolutas, traversal, enlaces, archivos especiales y
+   colisiones. Se publica por staging en el mismo filesystem y rename atómico,
+   preservando licencias. La extracción temporal se elimina siempre.
 6. Ubicación: `$XDG_DATA_HOME/rgui/icon-packs` (por defecto
    `~/.local/share/rgui/icon-packs`) y datos locales por usuario en Windows.
    Sin daemon, tareas periódicas ni worker permanente. La CLI usa exactamente
@@ -80,7 +81,8 @@ implementado; no constituye una declaración de compatibilidad FreeDesktop.
    bloquear la UI ni dejar procesos sin recoger.
    Ya existe vista opt-in por `RFILES_ICON_PACK`, comandos Vim `:icons` y
    selector en Settings, todo con fallback nativo. Usa viewBox/tamaño/escala
-   incrustados; faltan importación comprimida, herencia FreeDesktop completa,
+   incrustados. También existe extracción acotada de ZIP/tar/tar.gz/tar.xz
+   hacia un temporal bajo `target_root`; faltan herencia FreeDesktop completa,
    asociaciones MIME amplias y benchmark formal.
 
 ## Validación y entregables
