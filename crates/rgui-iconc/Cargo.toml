@@ -7,6 +7,11 @@ license.workspace = true
 [lib]
 name = "rgui_iconc"
 
+[dependencies]
+rgui-core.workspace = true
+rgui-draw.workspace = true
+rgui-icons = { path = "../rgui-icons" }
+
 [[bin]]
 name = "rgui-iconc"
 path = "src/main.rs"

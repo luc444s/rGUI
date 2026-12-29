@@ -33,8 +33,9 @@ implementado; no constituye una declaración de compatibilidad FreeDesktop.
 ## Contrato y límites del diseño
 
 1. La herramienta y el parser ya están en `rgui-iconc`, con una copia
-   vendorizada en rfiles. Extraer la etapa `SVG -> IconOp` reutilizable
-   **antes** de añadir una salida binaria. Tanto la salida Rust existente como
+   vendorizada en rfiles. `compile_with` comparte la etapa `SVG -> IconOp`
+   entre destinos (el emisor Rust conserva salida byte por byte).
+   Tanto la salida Rust existente como
    RPACK deben usar el **mismo** resultado
    validado. Rechazar elementos, atributos y referencias no admitidos; no
    permitir scripts, red ni entidades externas.

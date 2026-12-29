@@ -1,0 +1,9 @@
+[package]
+name = "rgui-icons"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rgui-core.workspace = true
+rgui-draw.workspace = true

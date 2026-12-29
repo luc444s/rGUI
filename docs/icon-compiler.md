@@ -3,6 +3,13 @@
 `crates/rgui-iconc` es ahora el origen del compilador SVG de los iconos
 integrados de rfiles. `rgui-draw::icon::IconOp<'a>` define los mismos comandos
 `Rect`, `Circle` y `Path` antes definidos dentro de rfiles.
+`compile_with` entrega esos comandos nativos a un callback, que puede
+producir distintos formatos sin volver a parsear el SVG. `compile_file`
+genera la salida Rust original mediante ese mismo callback; si devuelve
+un error, el receptor de `compile_with` debe descartar los comandos
+parciales recibidos.
+`compile_pack` usa el mismo callback para codificar la geometría RPACK
+provisional; `rgui-icons` la lee sin enlazar el parser SVG.
 
 La compilación genera código Rust estático, sin rasterización al iniciar ni
 durante la pintura. El parser de rutas también lo utiliza rfiles para sus

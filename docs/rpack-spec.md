@@ -1,8 +1,8 @@
-# RPACK — borrador de formato, NO publicado
+# RPACK — geometría v1 provisional, NO distribuir aún
 
-**Estado:** diseño preliminar. Ningún paquete generado con este documento
-debe distribuirse como RPACK v1 hasta que existan codificador, lector seguro,
-pruebas de corrupción y compatibilidad entre arquitecturas.
+**Estado:** codec geométrico interno funcional en `rgui-iconc`/`rgui-icons`.
+Faltan metadata/licencias, aliases, tamaños, variantes y pruebas entre
+arquitecturas. No distribuir todavía paquetes v1 como formato definitivo.
 
 ## Reglas del formato
 
@@ -11,22 +11,50 @@ pruebas de corrupción y compatibilidad entre arquitecturas.
   nombres, licencias y metadatos. Nombres y offsets sin duplicados ambiguos.
 - Coordenadas de geometría como `f32` IEEE 754 finitos; rechazar NaN e
   infinito. Escala, viewBox y longitudes positivas y acotadas.
-- Magic `RPACK\0`, versión mayor/menor, flags de capacidades; rechazar
+- Magic `RPACK\0\0\0`, versión mayor/menor, flags de capacidades; rechazar
   versiones mayores o flags no conocidos.
-- Header incluye longitud total, offsets y longitudes de secciones. Las
-  tablas de strings, iconos, aliases, geometrías y licencias se validan con
-  aritmética comprobada **antes** de exponer referencias.
-- Iconos ordenados por nombre UTF-8, tamaño y escala; búsqueda binaria.
-  Cada icono referencia geometría (`IconOp` de rgui-draw: rect, circle,
-  path de segmentos), viewBox y metadatos de variante. Aliases apuntan al
-  índice sin copiar geometría. Identidad de geometrías deduplicada al
-  compilar, no por una caché dinámica al pintar.
+- Header incluye longitud total y offsets de secciones. El lector valida
+  índices, nombres y geometrías con aritmética comprobada **antes** de exponer
+  referencias. Sólo hay índice y datos en la versión provisional.
+- Iconos ordenados por nombre UTF-8; búsqueda binaria. Cada icono referencia
+  geometría (`IconOp` de rgui-draw: rect, circle, path de segmentos).
+  Identidad de geometrías deduplicada al compilar. Tamaños, viewBox,
+  variantes, aliases y herencia siguen pendientes.
 - Las rutas de archivos, offsets solapados, índices fuera de rango y ciclos
   de aliases/herencia son inválidos. El lector impone límites explícitos a
   bytes, entradas, segmentos, profundidad y strings.
-- La versión final debe fijar tamaños y orden **byte por byte** mediante
-  vectores de prueba públicos; este borrador todavía no asigna offsets ni
-  autoriza un codec.
+- Tamaños y orden actuales **byte por byte**, sin padding:
+
+| Offset | Tipo | Cabecera (32 bytes) |
+| ---: | --- | --- |
+| 0 | `[u8; 8]` | `RPACK\0\0\0` |
+| 8 | `u16` | versión `1` |
+| 10 | `u16` | flags `0` |
+| 12 | `u32` | longitud total |
+| 16 | `u32` | cantidad de iconos |
+| 20 | `u32` | offset índice `32` |
+| 24 | `u32` | offset datos `32 + 16 * iconos` |
+| 28 | `u32` | reservado `0` |
+
+Cada entrada de índice ocupa 16 bytes: `u32 name_offset`, `u16 name_len`,
+`u16 op_count`, `u32 geometry_offset`, `u32 geometry_len`. Todos los offsets
+son absolutos desde el inicio del archivo. El área de datos contiene nombres
+UTF-8 y comandos geométricos; varios iconos pueden referir el mismo bloque
+de comandos. La geometría es la concatenación de `op_count` comandos:
+
+- Prefijo: `u8 kind` (`0` rect, `1` círculo, `2` path), seguido de RGBA
+  `[u8;4]`.
+- Rect: `x,y,w,h,r` como cinco `f32`.
+- Círculo: `x,y,r` como tres `f32`.
+- Path: `u8 fill` (`0` o `1`), `f32 width`, `u16 edge_count`, luego
+  `edge_count` grupos `ax,ay,bx,by` de cuatro `f32` cada uno.
+
+Límites: 64 MiB por paquete, 65 535 iconos, 255 bytes por nombre,
+4 MiB de geometría por icono, 4096 operaciones y 8192 segmentos por path.
+Nombres estrictamente crecientes; no se aceptan floats no finitos ni bytes
+sobrantes en una secuencia geométrica. Resolver un icono y llamar a `prepare`
+decodifica sus paths **una vez**; `visit` entrega `IconOp` prestados sin
+asignaciones adicionales por frame.
 
 El compilador `rgui-iconc` debe producir la geometría intermedia **una sola
 vez** y usarla tanto para generar las expresiones Rust existentes como para

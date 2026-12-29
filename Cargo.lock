@@ -240,6 +240,19 @@ dependencies = [
 [[package]]
 name = "rgui-iconc"
 version = "0.0.1"
+dependencies = [
+ "rgui-core",
+ "rgui-draw",
+ "rgui-icons",
+]
+
+[[package]]
+name = "rgui-icons"
+version = "0.0.1"
+dependencies = [
+ "rgui-core",
+ "rgui-draw",
+]
 
 [[package]]
 name = "rgui-layout"
