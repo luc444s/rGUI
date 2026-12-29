@@ -8,7 +8,7 @@ Los crates son opcionales: `rgui-iconc` compila SVG bajo demanda y lee
 Ni `rgui-core` ni las aplicaciones que no usan iconos dependen de estos crates.
 
 ```sh
-rgui-iconc compile ./icons --license ./LICENSE --license-id CC0-1.0 --title Demo --current-color '#2e3436' -o icons.rpack
+rgui-iconc compile ./icons --license ./LICENSE --license-id CC0-1.0 --title Demo --current-color '#2e3436' --tint -o icons.rpack
 rgui-iconc compile-theme ./theme --size 48 --scale 1 --license ./LICENSE --license-id CC0-1.0 -o icons.rpack
 rgui-iconc import ./bundle --theme Nombre --license ./LICENSE --license-id CC0-1.0 --size 48 --scale 1
 rgui-iconc verify icons.rpack
@@ -20,7 +20,9 @@ rgui-iconc remove Ejemplo
 ```
 
 `compile` sólo acepta directorios planos de SVG compatibles con el subconjunto
-existente; `--current-color #rrggbb` resuelve `fill="currentColor"`. `import` acepta un directorio o un archivo `.zip`, `.tar`, `.tar.gz`
+existente; `--current-color #rrggbb` resuelve `fill="currentColor"` y
+`--tint` marca la geometría monocroma para que el consumidor use el color de
+texto del tema activo (claro u oscuro). `import` acepta un directorio o un archivo `.zip`, `.tar`, `.tar.gz`
 o `.tar.xz`, extrae en un directorio temporal privado con límites de entradas,
 tamaño, profundidad, rutas y colisiones (rechaza enlaces y archivos especiales),
 busca `index.theme` a profundidad acotada, exige elegir variante si hay varias,

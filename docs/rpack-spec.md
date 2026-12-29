@@ -75,7 +75,8 @@ Floats no finitos se rechazan.
 
 `u32 key_offset`, `u16 key_len`, `u16 value_len`, `u32 value_offset`,
 `u32 reserved=0`. Claves conocidas y ordenadas: `author`, `description`,
-`license`, `license-text`, `source`, `title`. `title` y `license` son
+`license`, `license-text`, `source`, `tint`, `title`. `tint=foreground` indica
+que la geometría monocroma debe heredar el color de texto del tema activo. `title` y `license` son
 obligatorios; los demás son opcionales. La CLI exige un archivo de licencia y
 lo incrusta en `license-text`; `install` rechaza paquetes sin licencia
 incrustada y conserva además una copia externa en `licenses/LICENSE`.
