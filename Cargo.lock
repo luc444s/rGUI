@@ -241,6 +241,7 @@ dependencies = [
 name = "rgui-iconc"
 version = "0.0.1"
 dependencies = [
+ "libc",
  "rgui-core",
  "rgui-draw",
  "rgui-icons",

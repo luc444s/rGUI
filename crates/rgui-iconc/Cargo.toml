@@ -12,6 +12,9 @@ rgui-core.workspace = true
 rgui-draw.workspace = true
 rgui-icons = { path = "../rgui-icons" }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
 [[bin]]
 name = "rgui-iconc"
 path = "src/main.rs"

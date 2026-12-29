@@ -70,6 +70,8 @@ implementado; no constituye una declaración de compatibilidad FreeDesktop.
    `~/.local/share/rgui/icon-packs`) y datos locales por usuario en Windows.
    Sin daemon, tareas periódicas ni worker permanente. La CLI usa exactamente
    la biblioteca del importador; `rgui-icons` no depende de ella.
+   `install_at` ya valida RPACK y exige licencia adjunta; la incorporación
+   de metadatos/licencias dentro del formato final sigue pendiente.
 7. rfiles: sólo después de verificar lector/importador, añadir selección,
    preview, asociaciones MIME y comandos `:icons` en el parser Vim existente;
    preservar iconos nativos como fallback. La importación costosa no debe
