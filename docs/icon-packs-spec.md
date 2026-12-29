@@ -97,6 +97,9 @@ implementado; no constituye una declaración de compatibilidad FreeDesktop.
 - Medir binarios, RSS/PSS/PSS_Anon/RssShmem/VmHWM, hilos, FDs y latencias
   iniciales, de resolución y pintura con perfil/backend/escala constantes.
   Medir `read` frente a `mmap`/file mapping antes de escoger una estrategia.
+  Parcialmente hecho: `icon-packs-benchmarks.md` y el ejemplo
+  `icon_pack_bench` cubren códec/lector y tamaños release; faltan perfiles de
+  proceso, UI y `mmap`.
 - Documentos finales: `icon-packs.md`, `icon-compiler.md`,
   `freedesktop-icons.md`, `rpack-spec.md`, `icon-packs-benchmarks.md` en rGUI;
   `docs/icon-themes.md` en rfiles. No anunciar características incompletas.

@@ -36,7 +36,8 @@ La instalación por usuario está en `$XDG_DATA_HOME/rgui/icon-packs/` (o
 tamaño, escala y aliases; la CLI exige licencia y `install` la verifica. Los
 SVG rechazados bloquean la compilación solicitada. **Sigue pendiente** la
 selección/mezcla de variantes y herencia FreeDesktop completas, la resolución
-MIME amplia y los benchmarks formales; no presentarlo aún como sustituto de
+MIME amplia y el perfil completo de benchmarks (hay una medición preliminar en
+`icon-packs-benchmarks.md`); no presentarlo aún como sustituto de
 un importador universal. Los archivos comprimidos se amplían sólo a un
 directorio temporal bajo `target_root` (sin enlaces ni rutas hostiles) y se
 eliminan siempre al terminar o fallar. Ver `rpack-spec.md`, `freedesktop-icons.md` e
