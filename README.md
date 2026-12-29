@@ -12,6 +12,15 @@ retained API, fonts, dirty-region renderer and CPU-only drawing on X11 using
 XCB and MIT-SHM when available, and `rgui-win32` provides the same API on
 Windows using native `user32`/`gdi32` FFI and a CPU framebuffer.
 
+## Built with rGUI
+
+[rfiles](https://github.com/luc444s/rfiles), a lightweight native file manager,
+is built on rGUI:
+
+| Grid view (dark) | Grid view (light) |
+|---|---|
+| ![rfiles grid view in the dark theme](docs/screenshots/rfiles-grid-dark.png) | ![rfiles grid view in the light theme](docs/screenshots/rfiles-grid-light.png) |
+
 ## Win32 backend
 
 ```sh
