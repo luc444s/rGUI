@@ -53,12 +53,14 @@ implementado; no constituye una declaración de compatibilidad FreeDesktop.
    Flags y versiones desconocidos se rechazan. Definir los bytes exactos en
    `docs/rpack-spec.md` (implementado en v2 con metadatos, viewBox, tamaño,
    aliases y CRC32).
-4. FreeDesktop: `rgui-iconc::freedesktop` ya analiza `index.theme` por secciones,
-   tamaños, escalas y herencia protegida de ciclos; falta conectar el
-   filesystem y la selección efectiva de recursos. Declarar sólo directorios
-   listados en `Directories`/`ScaledDirectories`, con tamaño, escala, tipo y
-   rango. Elegir por distancia especificada (Fixed, Scalable, Threshold),
-   después herencia ordenada y `hicolor`, con protección de ciclos.
+4. FreeDesktop: `rgui-iconc::freedesktop` analiza `index.theme` por secciones,
+   tamaños, escalas y herencia protegida de ciclos; `compile_theme` conecta el
+   filesystem leyendo sólo directorios declarados en
+   `Directories`/`ScaledDirectories`, elige por distancia (Fixed, Scalable,
+   Threshold), sigue `Inherits` entre temas hermanos del mismo padre, resuelve
+   aliases simbólicos contenidos y compila sólo SVG compatibles. Siguen
+   pendientes variables de entorno adicionales para temas no hermanos y la
+   matriz exhaustiva de tipos de directorio/alias MIME.
    Enumeración XDG bajo demanda, sin compilar automáticamente temas del sistema.
    Iconos raster no compilables se omiten con diagnóstico y fallback.
 5. Importación: ZIP, tar, tar.gz, tar.xz y directorio comparten la
@@ -74,7 +76,9 @@ implementado; no constituye una declaración de compatibilidad FreeDesktop.
    la biblioteca del importador; `rgui-icons` no depende de ella.
    `install_at` valida RPACK v2, exige licencia incrustada (texto y
    identificador) y conserva además la licencia adjunta. `compile`,
-   `compile-theme` e `import` exigen archivo de licencia.
+   `compile-theme` e `import` exigen archivo de licencia. `compile-theme`
+   sigue `Inherits` entre temas hermanos del mismo padre y emite aliases para
+   symlinks SVG contenidos dentro del tema.
 7. rfiles: sólo después de verificar lector/importador, añadir selección,
    preview, asociaciones MIME y comandos `:icons` en el parser Vim existente;
    preservar iconos nativos como fallback. La importación costosa no debe
