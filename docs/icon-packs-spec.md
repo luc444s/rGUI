@@ -1,0 +1,88 @@
+# Paquetes universales de iconos rGUI — especificación de implementación
+
+Estado: **parcial**. Este documento distingue el sistema solicitado de lo
+implementado; no constituye una declaración de compatibilidad FreeDesktop.
+
+## Auditoría del punto de partida
+
+- `rGUI/crates/rgui-draw` dibuja en CPU; `rgui-core` contiene color, rectángulos
+  y escena, pero no formatos de iconos. Los backends son Wayland, X11 y Win32.
+- El compilador original era `rfiles/tools/compile_svg.rs`; se ha movido a
+  `crates/rgui-iconc` junto con su parser `parse_path`. Escribe
+  `src/file_icon_data.rs` y
+  `src/folder_icon_data.rs` como expresiones Rust estáticas.
+- La representación es `IconOp`: `Rect`, `Circle`, `Path` con segmentos
+  `(ax, ay, bx, by)`, anchura, fill y `Color::rgba`. El consumo y escalado
+  viven en `rfiles/src/icon_geometry.rs`, `file_icons.rs` y `folder_icons.rs`.
+  `rfiles/src/paint.rs` también usa `SvgIcon::from_svg` para iconos de UI
+  integrados; no es el compilador de paquetes y no debe usarse por frame para
+  iconos externos.
+- El compilador existente es **limitado**: sólo admite la sintaxis SVG de
+  los recursos internos, no CSS, gradientes, transforms generales, `<use>`,
+  filtros ni fuentes SVG arbitrarias. `parse_path` aproxima curvas mediante
+  segmentos. Aceptar SVG ajenos sin validar estrictamente implicaría
+  iconos truncados silenciosamente. No se puede declarar compatibilidad
+  universal ni equivalencia visual de Papirus sin ampliar y probar esa misma
+  etapa de compilación.
+- El compilador y el renderizador de geometría estaban acoplados a rfiles.
+  La primera extracción mueve el tipo geométrico a
+  `rgui-draw::icon::IconOp<'a>` y el compilador/parser a `rgui-iconc`; el
+  alias estático en rfiles conserva la salida Rust generada. El ciclo de vida
+  y los MIME no pertenecen a `rgui-core`.
+
+## Contrato y límites del diseño
+
+1. La herramienta y el parser ya están en `rgui-iconc`, con una copia
+   vendorizada en rfiles. Extraer la etapa `SVG -> IconOp` reutilizable
+   **antes** de añadir una salida binaria. Tanto la salida Rust existente como
+   RPACK deben usar el **mismo** resultado
+   validado. Rechazar elementos, atributos y referencias no admitidos; no
+   permitir scripts, red ni entidades externas.
+2. `rgui-icons` será un crate opt-in sin parser SVG. Leerá únicamente paquetes
+   elegidos explícitamente, con índices y geometría prestada cuando sea seguro.
+   `rgui-draw` sólo conserva geometría y dibujo; el explorador y sus MIME
+   permanecen en rfiles. Ninguna nueva dependencia de iconos en `rgui-core`.
+3. RPACK v1: little endian; cabecera con magic `RPACK\0`, versión, flags,
+   longitud total y offsets/longitudes de secciones. Tablas separadas de
+   metadatos UTF-8, cadenas, índice de iconos ordenado por nombre/tamaño/escala,
+   aliases, geometrías deduplicadas y licencias. Registros numéricos de tamaño
+   fijo con longitudes explícitas; floats finitos en unidades de viewBox; sin
+   punteros, `repr(Rust)`, ni deserialización ABI. Validar con suma comprobada
+   todos los rangos, solapamientos, índices y ciclos **antes de exponer datos**.
+   Flags y versiones desconocidos se rechazan. Definir los bytes exactos en
+   `docs/rpack-spec.md` antes de publicar paquetes v1.
+4. FreeDesktop: analizar `index.theme` por secciones y declarar sólo directorios
+   listados en `Directories`/`ScaledDirectories`, con tamaño, escala, tipo y
+   rango. Elegir por distancia especificada (Fixed, Scalable, Threshold),
+   después herencia ordenada y `hicolor`, con protección de ciclos.
+   Enumeración XDG bajo demanda, sin compilar automáticamente temas del sistema.
+   Iconos raster no compilables se omiten con diagnóstico y fallback.
+5. Importación: ZIP, tar.gz, tar.xz, directorio y RPACK deben compartir una
+   canalización de validación/instalación. Nunca ejecutar código del tema.
+   Límites explícitos de número de entradas, bytes comprimidos/expandidos,
+   SVG, profundidad, cantidad de segmentos, metadatos y disco; rechazar
+   rutas absolutas, traversal, enlaces fuera del árbol y colisiones. Publicar
+   por staging en el mismo filesystem y rename atómico, preservando licencias.
+6. Ubicación: `$XDG_DATA_HOME/rgui/icon-packs` (por defecto
+   `~/.local/share/rgui/icon-packs`) y datos locales por usuario en Windows.
+   Sin daemon, tareas periódicas ni worker permanente. La CLI usa exactamente
+   la biblioteca del importador; `rgui-icons` no depende de ella.
+7. rfiles: sólo después de verificar lector/importador, añadir selección,
+   preview, asociaciones MIME y comandos `:icons` en el parser Vim existente;
+   preservar iconos nativos como fallback. La importación costosa no debe
+   bloquear la UI ni dejar procesos sin recoger.
+
+## Validación y entregables
+
+- Pruebas de equivalencia de la geometría estática con RPACK, roundtrip,
+  corrupción y fuzz de offsets; índices, aliases y herencia cíclicos; escalas,
+  SVG rechazados, instalación cancelada/atómica y rutas hostiles.
+- Medir binarios, RSS/PSS/PSS_Anon/RssShmem/VmHWM, hilos, FDs y latencias
+  iniciales, de resolución y pintura con perfil/backend/escala constantes.
+  Medir `read` frente a `mmap`/file mapping antes de escoger una estrategia.
+- Documentos finales: `icon-packs.md`, `icon-compiler.md`,
+  `freedesktop-icons.md`, `rpack-spec.md`, `icon-packs-benchmarks.md` en rGUI;
+  `docs/icon-themes.md` en rfiles. No anunciar características incompletas.
+- Probar `cargo test --workspace` en rGUI y por separado `cargo test
+  --features wayland` y `cargo test --features x11` en rfiles. Sincronizar
+  fuentes compartidas sin ejecutar el script de **push** durante desarrollo.

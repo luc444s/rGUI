@@ -238,6 +238,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "rgui-iconc"
+version = "0.0.1"
+
+[[package]]
 name = "rgui-layout"
 version = "0.0.1"
 dependencies = [

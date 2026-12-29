@@ -1,0 +1,27 @@
+# Compilador nativo de iconos (estado actual)
+
+`crates/rgui-iconc` es ahora el origen del compilador SVG de los iconos
+integrados de rfiles. `rgui-draw::icon::IconOp<'a>` define los mismos comandos
+`Rect`, `Circle` y `Path` antes definidos dentro de rfiles.
+
+La compilación genera código Rust estático, sin rasterización al iniciar ni
+durante la pintura. El parser de rutas también lo utiliza rfiles para sus
+iconos integrados de UI; las aplicaciones que sólo usan `rgui-draw` **no**
+dependen de `rgui-iconc`.
+
+Desde la raíz de rfiles, con su copia vendorizada:
+
+```sh
+cargo run --manifest-path vendor/rgui-iconc/Cargo.toml -- \
+  assets/icons/files src/file_icon_data.rs 12
+cargo run --manifest-path vendor/rgui-iconc/Cargo.toml -- \
+  assets/icons/folders src/folder_icon_data.rs 6
+```
+
+Esta versión sólo admite el subconjunto SVG usado por esos iconos: paths
+aproximados por segmentos, rectángulos, círculos, colores `#rrggbb` y opacidad.
+**No** admite aún importación FreeDesktop, paquetes RPACK ni SVG arbitrario.
+No usarla para instalar temas externos hasta añadir validación estricta de
+todos los elementos y atributos no admitidos.
+
+Ver `icon-packs-spec.md` para la arquitectura y el trabajo pendiente.

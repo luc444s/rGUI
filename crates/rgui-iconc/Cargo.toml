@@ -1,0 +1,12 @@
+[package]
+name = "rgui-iconc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "rgui_iconc"
+
+[[bin]]
+name = "rgui-iconc"
+path = "src/main.rs"
