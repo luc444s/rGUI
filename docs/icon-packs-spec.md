@@ -1,7 +1,8 @@
 # Paquetes universales de iconos rGUI — especificación de implementación
 
-Estado: **parcial**. Este documento distingue el sistema solicitado de lo
-implementado; no constituye una declaración de compatibilidad FreeDesktop.
+Estado: **beta** (parcial en alcance; no es compatibilidad FreeDesktop completa).
+Este documento distingue el sistema solicitado de lo implementado; no
+constituye una declaración de compatibilidad FreeDesktop.
 
 ## Auditoría del punto de partida
 

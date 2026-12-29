@@ -1,6 +1,6 @@
 # Benchmarks RPACK
 
-**Estado:** medición preliminar del códec y del lector, no el perfil completo
+**Estado:** medición preliminar del códec y del lector para la beta, no el perfil completo
 de escritorio solicitado. No se ha decidido `mmap` frente a `read`: el lector
 actual lee el archivo completo con límite de 64 MiB.
 

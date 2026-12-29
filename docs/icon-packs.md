@@ -1,4 +1,6 @@
-# Paquetes de iconos rGUI — implementación actual
+# Paquetes de iconos rGUI — beta
+
+**Estado: beta.**
 
 Los crates son opcionales: `rgui-iconc` compila SVG bajo demanda y lee
 `index.theme`; `rgui-icons` sólo abre paquetes RPACK (sin parser SVG).
@@ -37,7 +39,7 @@ tamaño, escala y aliases; la CLI exige licencia y `install` la verifica. Los
 SVG rechazados bloquean la compilación solicitada. **Sigue pendiente** la
 selección/mezcla de variantes y herencia FreeDesktop completas, la resolución
 MIME amplia y el perfil completo de benchmarks (hay una medición preliminar en
-`icon-packs-benchmarks.md`); no presentarlo aún como sustituto de
+`icon-packs-benchmarks.md`). Está en beta; no presentarlo todavía como sustituto de
 un importador universal. Los archivos comprimidos se amplían sólo a un
 directorio temporal bajo `target_root` (sin enlaces ni rutas hostiles) y se
 eliminan siempre al terminar o fallar. Ver `rpack-spec.md`, `freedesktop-icons.md` e

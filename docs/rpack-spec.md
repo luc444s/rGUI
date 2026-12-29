@@ -1,6 +1,6 @@
-# RPACK v2 — formato binario de paquetes de iconos
+# RPACK v2 — formato binario de paquetes de iconos (beta)
 
-**Estado:** implementado y validado por `rgui-icons`; el escritor está en
+**Estado:** beta, implementado y validado por `rgui-icons`; el escritor está en
 `rgui-iconc`. El formato ya no es "sólo geometría": incluye viewBox, tamaño,
 escala, título, licencia y texto de licencia, y aliases. La importación de
 archivos comprimidos y la resolución FreeDesktop completa siguen fuera de este

@@ -4,7 +4,7 @@ Minimal native Rust GUI experiment. No GPU or async runtime.
 `rgui-draw::icon::IconOp` defines native icon geometry. `rgui-iconc` now
 owns the existing SVG-subset compiler used by rfiles for its built-in
 file/folder icons. An opt-in `rgui-icons` reader and `rgui-iconc` compiler now
-support native-geometry RPACK v2 files with embedded metadata; archive import and full
+support beta native-geometry RPACK v2 files with embedded metadata; archive import and full
 FreeDesktop import are not implemented yet. See [icon compiler](docs/icon-compiler.md) and
 [icon pack specification](docs/icon-packs-spec.md).
 The original backend is Wayland (`rgui-wayland`); `rgui-x11` provides the same
